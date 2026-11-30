@@ -12,9 +12,7 @@ data/reference/*/views/*.png
 data/reference/*/views/*.webp
 
 # third-party installs, downloads and build output
-dist/
 play/server/
-server/models/
 mta/server/
 mta/reference/
 mta/_extract/
@@ -28,3 +26,4 @@ mta/_fetch/
 
 server/config.json
 
+# server/models/ and dist/ are this project's generated meshes/build: kept in git
