@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Морозовка — живая карта</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #12160f;
+      --panel: #10150e;
+      --line: #2c3828;
+      --text: #f4f0e6;
+      --muted: #b7b1a4;
+      --ready: #3f9d52;
+      --amber: #ffc14a;
+      --pending: #6d7468;
+      --work: #8eb6ff;
+      --bad: #ff8d7d;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+    body { font: 16px/1.45 "Segoe UI", sans-serif; }
+    button, summary { font: inherit; color: inherit; }
+    .app { display: flex; height: 100%; min-height: 0; }
+    .stage { position: relative; flex: 1; min-width: 0; background: #16301c; }
+    canvas#map { display: block; width: 100%; height: 100%; }
+    canvas#preview {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      width: 100%;
+      height: 100%;
+      display: none;
+      background: #14120f;
+    }
+    body.shot canvas#preview { display: block; }
+    body.shot .app { visibility: hidden; }
+    .tools {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      max-width: calc(100% - 140px);
+    }
+    .tools button, .close {
+      margin: 0;
+      background: rgba(10, 14, 9, 0.9);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .tools button[aria-pressed="true"] { border-color: var(--work); color: #fff; }
+    .north, .scale, .hover-card {
+      position: absolute;
+      z-index: 2;
+      background: rgba(10, 14, 9, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .north { top: 16px; left: 16px; font-weight: 700; }
+    .scale { right: 16px; bottom: 16px; }
+    .hover-card { left: 16px; bottom: 16px; max-width: 420px; }
+    .road-line {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 2;
+      max-width: calc(100% - 280px);
+      background: rgba(10, 14, 9, 0.92);
+      border: 1px solid #3d5f86;
+      color: #d5e6ff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      white-space: nowrap;
+    }
+    .banner {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 64px;
+      z-index: 2;
+      color: #ffb4a8;
+      pointer-events: none;
+    }
+    .drawer {
+      width: 0;
+      flex: none;
+      overflow: hidden;
+      background: var(--panel);
+      min-height: 0;
+    }
+    .drawer.open { width: min(460px, 42vw); border-left: 1px solid var(--line); overflow: auto; }
+    .drawer.open.wide { width: 58vw; }
+    .drawer section { display: none; padding: 18px 18px 28px; }
+    .drawer.open section.active { display: flex; flex-direction: column; min-height: 100%; gap: 8px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    h2 { margin: 0; font-size: 22px; }
+    p { margin: 0; }
+    .status-line { font-size: 18px; font-weight: 650; }
+    .path { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; color: var(--muted); word-break: break-all; }
+    .detail, .note, .when { color: var(--muted); }
+    .error { color: #ffb4a8; min-height: 1.2em; }
+    .summary-block { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 16px; }
+    .summary-now { font-weight: 700; }
+    .summary-fact { line-height: 1.45; }
+    .model-views { display: flex; flex-wrap: wrap; gap: 6px; }
+    .model-views[hidden] { display: none !important; }
+    .model-views button {
+      margin: 0;
+      background: rgba(10, 14, 9, 0.9);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .model-views button[aria-pressed="true"] { border-color: var(--work); color: #fff; }
+    .model-pair {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      min-height: 360px;
+      height: calc(100vh - 210px);
+    }
+    .model-shot {
+      position: relative;
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #14120f;
+      border-radius: 12px;
+      overflow: hidden;
+      color: var(--muted);
+      text-align: center;
+    }
+    .model-shot[hidden] { display: none !important; }
+    .model-shot img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .model-shot img[hidden] { display: none !important; }
+    .model-shot-empty { padding: 16px; }
+    #model {
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      height: 100%;
+      min-height: 0;
+      background: #14120f;
+      border-radius: 12px;
+      cursor: grab;
+      touch-action: none;
+    }
+    #model.dragging { cursor: grabbing; }
+    .legend, .steps { list-style: none; margin: 0; padding: 0; }
+    .legend li { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+    .step { padding: 14px 0; border-bottom: 1px solid #243024; }
+    .step-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .step-title { font-weight: 650; white-space: nowrap; }
+    .step-detail { margin-top: 6px; color: var(--muted); line-height: 1.45; }
+    .pill {
+      flex: none;
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    .pill.ready { background: #173922; color: #c8f5d4; }
+    .pill.progress { background: #1c3358; color: #d5e6ff; }
+    .pill.pending { background: #2a2e28; color: #d5d8d0; }
+    .swatch { width: 18px; height: 18px; border-radius: 4px; flex: none; }
+    .swatch.ready { background: var(--ready); }
+    .swatch.pending { background: var(--pending); }
+    .swatch.fill { background: var(--amber); }
+    .swatch.line { height: 0; border-radius: 0; border-top: 5px solid var(--amber); background: transparent; }
+    #journal-lanes { display: flex; flex-direction: column; gap: 14px; }
+    .lane {
+      border: 1px solid #2c3828;
+      border-radius: 12px;
+      background: #161c14;
+      padding: 16px 16px 18px;
+      line-height: 1.5;
+    }
+    .log-line { margin-top: 12px; padding-top: 12px; border-top: 1px solid #243024; }
+    .lane-top, .log-main { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .who { font-size: 18px; font-weight: 700; }
+    .task { margin-top: 10px; font-weight: 650; }
+    .msg { margin-top: 8px; line-height: 1.55; }
+    .progress-line { margin-top: 10px; color: var(--muted); }
+    .state {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .state.big { font-size: 18px; }
+    .state.started, .state.working, .state.check, .state.heartbeat { background: #1c3358; color: #d5e6ff; }
+    .state.done { background: #173922; color: #c8f5d4; }
+    .state.error { background: #4a221c; color: #ffd0c8; }
+    .state.quiet, .state.stopped { background: #2a2e28; color: #d5d8d0; }
+    .tag.ready { color: #8ddea0; }
+    .tag.progress { color: var(--work); }
+    .tag.pending { color: #c5c8be; }
+    [data-log] { cursor: pointer; }
+    [data-log].active { background: rgba(142, 182, 255, 0.08); }
+    details { margin-top: 6px; }
+    summary { cursor: pointer; color: var(--muted); }
+    .files p, .history .path { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="stage">
+      <canvas id="map"></canvas>
+      <div class="north">С · север</div>
+      <div class="tools">
+        <button type="button" data-panel="">Карта</button>
+        <button type="button" data-panel="model">Модель</button>
+        <button type="button" data-panel="journal">Журнал</button>
+        <button type="button" data-panel="legend">Легенда</button>
+        <button type="button" data-panel="steps">Шаги</button>
+      </div>
+      <p class="banner" id="error"></p>
+      <p class="road-line" id="road-line" hidden></p>
+      <div class="hover-card" id="hover" hidden></div>
+      <div class="scale">150 м — одна плитка</div>
+    </div>
+    <aside class="drawer" id="drawer">
+      <section data-panel="model">
+        <div class="panel-head">
+          <h2 id="model-title">Модель</h2>
+          <button type="button" class="close" data-close>Закрыть</button>
+        </div>
+        <p class="status-line" id="model-status"></p>
+        <p id="model-name"></p>
+        <p class="path" id="model-file"></p>
+        <p class="detail" id="model-meta"></p>
+        <p class="note">Тяните, чтобы повернуть. Колесо приближает.</p>
+        <div class="model-views" id="model-views" hidden></div>
+        <div class="model-pair">
+          <div class="model-shot" id="model-shot" hidden>
+            <img id="model-photo" alt="снимок места" draggable="false" hidden>
+            <p class="model-shot-empty" id="model-shot-empty">У этого места ещё нет снимка</p>
+          </div>
+          <canvas id="model" width="800" height="800"></canvas>
+        </div>
+        <p class="error" id="model-error"></p>
+      </section>
+      <section data-panel="journal">
+        <div class="panel-head">
+          <h2>Журнал</h2>
+          <button type="button" class="close" data-close>Закрыть</button>
+        </div>
+        <p class="error" id="journal-error"></p>
+        <div class="summary-block" id="journal-summary"><p>Жду журнал…</p></div>
+        <div id="journal-lanes"></div>
+      </section>
+      <section data-panel="legend">
+        <div class="panel-head">
+          <h2>Легенда</h2>
+          <button type="button" class="close" data-close>Закрыть</button>
+        </div>
+        <ul class="legend">
+          <li><i class="swatch ready"></i> зелёная плитка — меши на месте</li>
+          <li><i class="swatch line"></i> янтарная линия — дороги в работе</li>
+          <li><i class="swatch fill"></i> янтарная заливка — Хесина 21</li>
+          <li><i class="swatch pending"></i> серая плитка — меша нет</li>
+        </ul>
+        <details>
+          <summary>подробнее</summary>
+          <p class="detail" id="coloring"></p>
+        </details>
+        <p class="note" id="credit"></p>
+      </section>
+      <section data-panel="steps">
+        <div class="panel-head">
+          <h2>Шаги</h2>
+          <button type="button" class="close" data-close>Закрыть</button>
+        </div>
+        <ol class="steps" id="steps"></ol>
+      </section>
+    </aside>
+  </div>
+  <canvas id="preview"></canvas>
+  <script>
+    const canvas = document.getElementById("map");
+    const ctx = canvas.getContext("2d");
+    const DEFAULT_MESH = "models/buildings/b0048.dff";
+    const GRASS = "#1f6b34";
+    let layout = null;
+    let mapData = null;
+    let stateData = null;
+    let baseCanvas = null;
+    let baseReady = false;
+    let hoverId = null;
+    let pinnedId = null;
+    let busy = false;
+    let highlightKey = "";
+    let openPanel = "";
+    let journalData = null;
+    let journalBusy = false;
+    let journalMarkup = "";
+    let logId = "";
+    let logTiles = new Set();
+    let logRoads = new Set();
+    let logRings = [];
+    let mapZoom = 1;
+    let mapPanX = 0;
+    let mapPanY = 0;
+    const MAP_ZOOM_MIN = 0.5;
+    const MAP_ZOOM_MAX = 16;
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function fit(width, height) {
+      const minX = -1950, maxX = 1350, minY = -1350, maxY = 1050;
+      const margin = 28;
+      const scale = Math.max(0.02, Math.min((width - margin * 2) / (maxX - minX), (height - margin * 2) / (maxY - minY)));
+      const mapW = (maxX - minX) * scale;
+      const mapH = (maxY - minY) * scale;
+      return { minX, maxX, minY, maxY, scale, ox: (width - mapW) / 2, oy: (height - mapH) / 2 };
+    }
+
+    function applyMapView(base, width, height) {
+      const scale = base.scale * mapZoom;
+      const cx = width / 2;
+      const cy = height / 2;
+      const worldCx = base.minX + (cx - base.ox) / base.scale;
+      const worldCy = base.maxY - (cy - base.oy) / base.scale;
+      return {
+        minX: base.minX,
+        maxX: base.maxX,
+        minY: base.minY,
+        maxY: base.maxY,
+        scale,
+        ox: cx - (worldCx - base.minX) * scale + mapPanX,
+        oy: cy - (base.maxY - worldCy) * scale + mapPanY
+      };
+    }
+
+    function toPx(x, y, box) {
+      const L = box || layout;
+      return [L.ox + (x - L.minX) * L.scale, L.oy + (L.maxY - y) * L.scale];
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      const base = fit(rect.width, rect.height);
+      layout = applyMapView(base, rect.width, rect.height);
+      baseReady = false;
+    }
+
+    function zoomMapAt(clientX, clientY, factor) {
+      if (!layout) return;
+      const rect = canvas.getBoundingClientRect();
+      const base = fit(rect.width, rect.height);
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
+      const worldX = layout.minX + (mx - layout.ox) / layout.scale;
+      const worldY = layout.maxY - (my - layout.oy) / layout.scale;
+      const nextZoom = Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, mapZoom * factor));
+      if (nextZoom === mapZoom) return;
+      mapZoom = nextZoom;
+      const scale = base.scale * mapZoom;
+      const ox = mx - (worldX - base.minX) * scale;
+      const oy = my - (base.maxY - worldY) * scale;
+      mapPanX = 0;
+      mapPanY = 0;
+      const aroundCenter = applyMapView(base, rect.width, rect.height);
+      mapPanX = ox - aroundCenter.ox;
+      mapPanY = oy - aroundCenter.oy;
+      layout = { minX: base.minX, maxX: base.maxX, minY: base.minY, maxY: base.maxY, scale, ox, oy };
+      baseReady = false;
+    }
+
+    function ensureBase() {
+      if (!baseCanvas) baseCanvas = document.createElement("canvas");
+      if (baseCanvas.width !== canvas.width || baseCanvas.height !== canvas.height) {
+        baseCanvas.width = canvas.width;
+        baseCanvas.height = canvas.height;
+        baseReady = false;
+      }
+    }
+
+    function trace(context, points, closePath) {
+      context.beginPath();
+      points.forEach((point, index) => {
+        const [x, y] = toPx(point[0], point[1]);
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      if (closePath) context.closePath();
+    }
+
+    function drawBase() {
+      ensureBase();
+      const dpr = window.devicePixelRatio || 1;
+      const btx = baseCanvas.getContext("2d");
+      btx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      btx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      if (!mapData || !layout) {
+        baseReady = true;
+        return;
+      }
+      const highlight = (stateData && stateData.highlights) || {};
+      const roadsHot = !!highlight.roads;
+      mapData.water.forEach((ring) => {
+        trace(btx, ring, true);
+        btx.fillStyle = "rgba(92, 164, 186, 0.85)";
+        btx.fill();
+      });
+      mapData.buildings.forEach((building, index) => {
+        const mode = stateData && stateData.building_state ? stateData.building_state[index] : "ready";
+        trace(btx, building.ring, true);
+        const [r, g, b] = building.color;
+        btx.fillStyle = mode === "pending" ? `rgba(${r},${g},${b},0.35)` : `rgba(${r},${g},${b},0.94)`;
+        btx.fill();
+        btx.strokeStyle = mode === "pending" ? "rgba(232, 224, 208, 0.7)" : "rgba(48, 36, 24, 0.85)";
+        btx.lineWidth = 1;
+        btx.setLineDash(mode === "pending" ? [3, 2] : []);
+        btx.stroke();
+        btx.setLineDash([]);
+      });
+      mapData.roads.forEach((road) => {
+        trace(btx, road.points, false);
+        btx.lineCap = "round";
+        btx.lineJoin = "round";
+        if (roadsHot) {
+          btx.strokeStyle = "#6a4510";
+          btx.lineWidth = Math.max(6, road.width * layout.scale + 4);
+          btx.stroke();
+          trace(btx, road.points, false);
+          btx.strokeStyle = "#ffc14a";
+          btx.lineWidth = Math.max(3.5, road.width * layout.scale + 1.4);
+          btx.stroke();
+          return;
+        }
+        btx.strokeStyle = `rgb(${road.color[0]},${road.color[1]},${road.color[2]})`;
+        btx.lineWidth = Math.max(1.1, road.width * layout.scale);
+        btx.stroke();
+      });
+      (highlight.footprints || []).forEach((ring) => {
+        if (!ring || ring.length < 3) return;
+        trace(btx, ring, true);
+        btx.fillStyle = "rgba(255, 193, 74, 0.94)";
+        btx.fill();
+        btx.strokeStyle = "#fff6dc";
+        btx.lineWidth = 3;
+        btx.stroke();
+      });
+      baseReady = true;
+    }
+
+    function tileRect(tile) {
+      const topLeft = toPx(tile.x0, tile.y1);
+      const bottomRight = toPx(tile.x1, tile.y0);
+      return { x: topLeft[0], y: topLeft[1], w: bottomRight[0] - topLeft[0], h: bottomRight[1] - topLeft[1] };
+    }
+
+    function drawDynamic() {
+      if (!layout) return;
+      const dpr = window.devicePixelRatio || 1;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const viewW = canvas.clientWidth;
+      const viewH = canvas.clientHeight;
+      ctx.fillStyle = GRASS;
+      ctx.fillRect(0, 0, viewW, viewH);
+      const frameBox = {
+        x: layout.ox,
+        y: layout.oy,
+        w: (layout.maxX - layout.minX) * layout.scale,
+        h: (layout.maxY - layout.minY) * layout.scale
+      };
+      ctx.fillStyle = "#277a3d";
+      ctx.fillRect(frameBox.x, frameBox.y, frameBox.w, frameBox.h);
+      if (!stateData) {
+        ctx.fillStyle = "#f3efe4";
+        ctx.font = "16px Segoe UI";
+        ctx.fillText("Загружаю план…", frameBox.x + 16, frameBox.y + 28);
+        return;
+      }
+      stateData.tiles.forEach((tile) => {
+        const rect = tileRect(tile);
+        ctx.fillStyle = tile.mesh === "ready" ? "rgba(186, 214, 120, 0.28)" : "rgba(12, 16, 10, 0.55)";
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+      });
+      if (logTiles.size) {
+        ctx.fillStyle = "rgba(80, 140, 230, 0.42)";
+        stateData.tiles.forEach((tile) => {
+          if (!logTiles.has(tile.id)) return;
+          const rect = tileRect(tile);
+          ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        });
+      }
+      if (!baseReady) drawBase();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (baseCanvas) ctx.drawImage(baseCanvas, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (logRoads.size && mapData) {
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#8eb6ff";
+        mapData.roads.forEach((road, index) => {
+          if (!logRoads.has(index)) return;
+          trace(ctx, road.points, false);
+          ctx.lineWidth = Math.max(3, road.width * layout.scale);
+          ctx.stroke();
+        });
+      }
+      logRings.forEach((ring) => {
+        if (!ring || ring.length < 3) return;
+        trace(ctx, ring, true);
+        ctx.strokeStyle = "#8eb6ff";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      });
+      const flash = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(performance.now() / 280));
+      stateData.tiles.forEach((tile) => {
+        if (!tile.ground_live) return;
+        const rect = tileRect(tile);
+        ctx.strokeStyle = `rgba(142, 182, 255, ${flash})`;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(rect.x + 1.5, rect.y + 1.5, rect.w - 3, rect.h - 3);
+      });
+      const activeId = pinnedId || hoverId;
+      const active = stateData.tiles.find((tile) => tile.id === activeId);
+      if (active) {
+        const rect = tileRect(active);
+        ctx.strokeStyle = "#fffaf0";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, rect.w - 1, rect.h - 1);
+      }
+      ctx.strokeStyle = "rgba(243, 239, 228, 0.85)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(frameBox.x, frameBox.y, frameBox.w, frameBox.h);
+    }
+
+    function frame() {
+      drawDynamic();
+      requestAnimationFrame(frame);
+    }
+
+    function renderHover() {
+      const box = document.getElementById("hover");
+      const id = pinnedId || hoverId;
+      const tile = stateData && id ? stateData.tiles.find((item) => item.id === id) : null;
+      if (!tile) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      const mesh = tile.mesh === "ready" ? "меши на месте" : "меша нет";
+      box.textContent = mesh + " · дома " + tile.houses.ready + "/" + tile.houses.total;
+    }
+
+    function renderPanels() {
+      if (!stateData) return;
+      document.getElementById("coloring").textContent = stateData.coloring || "";
+      document.getElementById("steps").innerHTML = (stateData.steps || []).map((step) => (
+        `<li class="step"><div class="step-row"><span class="step-title">${esc(step.title)}</span><span class="pill ${esc(step.state)}">${esc(step.state_label)}</span></div><p class="step-detail">${esc(step.detail)}</p></li>`
+      )).join("");
+      const road = stateData.road_write || {};
+      const roadLine = document.getElementById("road-line");
+      roadLine.hidden = !road.sentence;
+      roadLine.textContent = road.sentence || "";
+      if (mapData && mapData.attribution) document.getElementById("credit").textContent = mapData.attribution;
+      renderHover();
+    }
+
+    function pickTile(event) {
+      if (!layout || !stateData) return null;
+      const rect = canvas.getBoundingClientRect();
+      const x = layout.minX + (event.clientX - rect.left - layout.ox) / layout.scale;
+      const y = layout.maxY - (event.clientY - rect.top - layout.oy) / layout.scale;
+      return stateData.tiles.find((tile) => x >= tile.x0 && x < tile.x1 && y >= tile.y0 && y < tile.y1) || null;
+    }
+
+    function pointInRing(x, y, ring) {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const yi = ring[i][1];
+        const yj = ring[j][1];
+        if ((yi > y) === (yj > y)) continue;
+        const xi = ring[i][0];
+        const xj = ring[j][0];
+        const cross = ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+        if (x < cross) inside = !inside;
+      }
+      return inside;
+    }
+
+    function pickBuilding(event) {
+      if (!layout || !mapData) return null;
+      const rect = canvas.getBoundingClientRect();
+      const x = layout.minX + (event.clientX - rect.left - layout.ox) / layout.scale;
+      const y = layout.maxY - (event.clientY - rect.top - layout.oy) / layout.scale;
+      let best = null;
+      let bestArea = Infinity;
+      mapData.buildings.forEach((building) => {
+        const ring = building.ring;
+        if (!ring || ring.length < 3 || !pointInRing(x, y, ring)) return;
+        let area = 0;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          area += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+        }
+        area = Math.abs(area);
+        if (area < bestArea) {
+          best = building;
+          bestArea = area;
+        }
+      });
+      return best;
+    }
+
+    function buildingLabel(building) {
+      const street = building.street || "";
+      const number = building.number || "";
+      if (street && number) return street + ", " + number;
+      return street || building.name || "контур";
+    }
+
+    function setPanel(name) {
+      openPanel = name || "";
+      const drawer = document.getElementById("drawer");
+      drawer.classList.toggle("open", !!openPanel);
+      drawer.classList.toggle("wide", openPanel === "model");
+      drawer.querySelectorAll("section").forEach((section) => {
+        section.classList.toggle("active", section.dataset.panel === openPanel);
+      });
+      document.querySelectorAll(".tools button").forEach((button) => {
+        button.setAttribute("aria-pressed", (button.dataset.panel || "") === openPanel ? "true" : "false");
+      });
+      resize();
+      if (openPanel === "model") ensureFramed();
+    }
+
+    document.body.addEventListener("click", (event) => {
+      if (event.target.closest("[data-close]")) {
+        setPanel("");
+        return;
+      }
+      const tool = event.target.closest(".tools button");
+      if (!tool) return;
+      const name = tool.dataset.panel || "";
+      if (!name || name === openPanel) setPanel("");
+      else {
+        setPanel(name);
+        if (name === "model" && !modelFile) loadMesh(DEFAULT_MESH, "pick");
+      }
+    });
+
+    canvas.addEventListener("mousemove", (event) => {
+      const tile = pickTile(event);
+      const next = tile ? tile.id : null;
+      if (next === hoverId) return;
+      hoverId = next;
+      if (!pinnedId) renderHover();
+    });
+    canvas.addEventListener("mouseleave", () => {
+      hoverId = null;
+      if (!pinnedId) renderHover();
+    });
+    canvas.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+      zoomMapAt(event.clientX, event.clientY, Math.exp(-delta * 0.0012));
+    }, { passive: false });
+    canvas.addEventListener("click", (event) => {
+      const building = pickBuilding(event);
+      if (building) {
+        setPanel("model");
+        if (building.file) loadMesh(building.file, "pick");
+        else {
+          modelToken += 1;
+          modelFile = "";
+          modelHeadline = "Модель";
+          clearModelMesh();
+          goodFile = "";
+          loadedHash = "";
+          document.getElementById("model-name").textContent = buildingLabel(building);
+          document.getElementById("model-file").textContent = "";
+          document.getElementById("model-meta").textContent = "";
+          document.getElementById("model-status").textContent = "";
+          document.getElementById("model-title").textContent = "Модель";
+          document.getElementById("model-error").textContent = "у этого контура нет файла DFF";
+        }
+      }
+      const tile = pickTile(event);
+      if (!tile) return;
+      pinnedId = pinnedId === tile.id ? null : tile.id;
+      renderHover();
+    });
+    window.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (openPanel) setPanel("");
+      else if (pinnedId) {
+        pinnedId = null;
+        renderHover();
+      }
+    });
+
+    async function poll() {
+      if (busy) return;
+      busy = true;
+      try {
+        const response = await fetch("/api/state", { cache: "no-store" });
+        if (!response.ok) throw new Error("state " + response.status);
+        const next = await response.json();
+        if (!mapData || mapData.rev !== next.rev) {
+          const mapResponse = await fetch("/api/map", { cache: "no-store" });
+          if (!mapResponse.ok) throw new Error("map " + mapResponse.status);
+          mapData = await mapResponse.json();
+          baseReady = false;
+        } else if (stateData && JSON.stringify(stateData.building_state) !== JSON.stringify(next.building_state)) {
+          baseReady = false;
+        }
+        const nextHighlight = JSON.stringify(next.highlights || null);
+        if (nextHighlight !== highlightKey) {
+          highlightKey = nextHighlight;
+          baseReady = false;
+        }
+        stateData = next;
+        document.getElementById("error").textContent = "";
+        renderPanels();
+        if (!modelBooted && mapData) {
+          modelBooted = true;
+          const focus = (mapData.focus && mapData.focus.file) || DEFAULT_MESH;
+          if (focus !== modelFile) loadMesh(focus, "boot");
+        }
+      } catch (error) {
+        document.getElementById("error").textContent = "Нет связи с картой: " + error.message;
+      } finally {
+        busy = false;
+      }
+    }
+
+    function clockText(iso) {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function fileBlock(line) {
+      if (!line.detail) return "";
+      const keep = "files:" + line.id;
+      const open = journalOpen.has(keep) ? " open" : "";
+      return `<details class="files" data-keep="${esc(keep)}"${open}><summary>файлы</summary><p class="path">${esc(line.detail)}</p></details>`;
+    }
+
+    function coverText(line) {
+      const mark = line.highlight || {};
+      if (mark.draw || !mark.count) return "";
+      return `<p class="detail">${esc(mark.count)} ${esc(mark.unit || "")}</p>`;
+    }
+
+    function renderJournal() {
+      const summary = document.getElementById("journal-summary");
+      const box = document.getElementById("journal-lanes");
+      if (!journalData) {
+        summary.innerHTML = "<p>Журнал ещё не пришёл.</p>";
+        return;
+      }
+      const lines = journalData.summary_lines && journalData.summary_lines.length
+        ? journalData.summary_lines
+        : [journalData.summary || ""];
+      summary.innerHTML = lines.map((line, index) => (
+        `<p class="${index === 0 ? "summary-now" : "summary-fact"}">${esc(line)}</p>`
+      )).join("");
+      journalOpen = new Set([...box.querySelectorAll("details[open]")].map((node) => node.dataset.keep));
+      const html = (journalData.workers || []).map((worker) => {
+        const history = (worker.history || []).map((line) => (
+          `<div class="log-line" data-log="${esc(line.id)}"><div class="log-main"><span class="state ${esc(line.state)}">${esc(line.state_label)}</span><span class="when">${esc(clockText(line.time))}</span></div><p class="msg">${esc(line.message)}</p>${coverText(line)}${fileBlock(line)}</div>`
+        )).join("");
+        const keep = "history:" + worker.id;
+        const historyBlock = history
+          ? `<details data-keep="${esc(keep)}"${journalOpen.has(keep) ? " open" : ""}><summary>история</summary>${history}</details>`
+          : "";
+        const current = (journalData.lines || []).find((line) => line.id === worker.current_id) || {};
+        return `<article class="lane" data-log="${esc(worker.current_id)}"><div class="lane-top"><span class="who">${esc(worker.name)}</span><span class="state big ${esc(worker.display_state)}">${esc(worker.display_label)}</span></div><p class="task">${esc(worker.title)}</p><p class="msg">${esc(worker.message)}</p>${worker.progress ? `<p class="progress-line">${esc(worker.progress)}</p>` : ""}${worker.cover ? `<p class="detail">${esc(worker.cover)}</p>` : ""}${fileBlock(current)}${historyBlock}</article>`;
+      }).join("");
+      if (html !== journalMarkup) {
+        journalMarkup = html;
+        box.innerHTML = html;
+      }
+      box.querySelectorAll("[data-log]").forEach((node) => {
+        node.classList.toggle("active", node.dataset.log === logId);
+      });
+    }
+
+    let journalOpen = new Set();
+
+    function findLog(id) {
+      if (!journalData) return null;
+      return (journalData.lines || []).find((line) => line.id === id) || null;
+    }
+
+    function applyLog(id) {
+      logId = id || "";
+      logTiles = new Set();
+      logRoads = new Set();
+      logRings = [];
+      const line = findLog(logId);
+      const mark = line && line.highlight;
+      if (mark && mark.draw) {
+        (mark.tiles || []).forEach((tile) => logTiles.add(tile));
+        (mark.roads || []).forEach((index) => logRoads.add(index));
+        logRings = mark.rings || [];
+      }
+      renderJournal();
+    }
+
+    document.getElementById("journal-lanes").addEventListener("click", (event) => {
+      if (event.target.closest("summary") || event.target.closest(".files")) return;
+      const node = event.target.closest("[data-log]");
+      if (!node) return;
+      applyLog(node.dataset.log === logId ? "" : node.dataset.log);
+    });
+
+    async function pollJournal() {
+      if (journalBusy) return;
+      journalBusy = true;
+      try {
+        const response = await fetch("/api/journal", { cache: "no-store" });
+        if (!response.ok) throw new Error("journal " + response.status);
+        journalData = await response.json();
+        document.getElementById("journal-error").textContent = journalData.ok ? "" : (journalData.error || "Журнал не читается");
+        renderJournal();
+      } catch (error) {
+        document.getElementById("journal-error").textContent = "Нет связи с картой, на экране последние строки.";
+      } finally {
+        journalBusy = false;
+      }
+    }
+
+    const modelCanvas = document.getElementById("model");
+    let modelGl = null;
+    let modelProgram = null;
+    let modelMvp = null;
+    let modelView = null;
+    let modelBuffers = null;
+    let modelMesh = null;
+    let modelGlFailed = false;
+    let viewYaw = 0.42;
+    let viewPitch = 0.95;
+    let viewZoom = 1.2;
+    let modelDrag = null;
+    let modelToken = 0;
+    let modelFile = DEFAULT_MESH;
+    let modelBooted = false;
+    let modelHeadline = "Модель";
+    let modelLabel = "";
+    let modelVerts = 0;
+    let goodFile = "";
+    let framedFile = "";
+    let frameSize = "";
+    let userMoved = false;
+    let loadedHash = "";
+    let loadedMtime = 0;
+    let loadedSize = 0;
+    let stampAge = null;
+    let stampBusy = false;
+    let dffKnown = null;
+    let dffBusy = false;
+    let cameraAim = null;
+    let modelPlacement = null;
+    let selectedViewKey = "";
+    let photoEpoch = 0;
+    let viewsSerial = 0;
+    const textureCache = new Map();
+    let texProgram = null;
+    let texMvp = null;
+    let texSampler = null;
+    const MODEL_VS = [
+      "attribute vec3 aPos;",
+      "attribute vec3 aColor;",
+      "uniform mat4 uMvp;",
+      "uniform mat4 uView;",
+      "varying vec3 vColor;",
+      "varying vec3 vView;",
+      "void main() {",
+      "  vec4 viewPos = uView * vec4(aPos, 1.0);",
+      "  vView = viewPos.xyz;",
+      "  vColor = aColor;",
+      "  gl_Position = uMvp * vec4(aPos, 1.0);",
+      "}"
+    ].join("\n");
+    const MODEL_FS = [
+      "precision mediump float;",
+      "varying vec3 vColor;",
+      "varying vec3 vView;",
+      "void main() {",
+      "  vec3 n = normalize(cross(dFdx(vView), dFdy(vView)));",
+      "  float shade = 0.55 + 0.45 * abs(dot(normalize(n), normalize(vec3(0.25, 0.45, 0.86))));",
+      "  gl_FragColor = vec4(vColor * shade, 1.0);",
+      "}"
+    ].join("\n");
+    const MODEL_FS_UNLIT = [
+      "precision mediump float;",
+      "varying vec3 vColor;",
+      "void main() { gl_FragColor = vec4(vColor, 1.0); }"
+    ].join("\n");
+    const MODEL_TEX_VS = [
+      "attribute vec3 aPos;",
+      "attribute vec3 aColor;",
+      "attribute vec2 aUv;",
+      "uniform mat4 uMvp;",
+      "varying vec3 vColor;",
+      "varying vec2 vUv;",
+      "void main() {",
+      "  vColor = aColor;",
+      "  vUv = aUv;",
+      "  gl_Position = uMvp * vec4(aPos, 1.0);",
+      "}"
+    ].join("\n");
+    const MODEL_TEX_FS = [
+      "precision mediump float;",
+      "varying vec3 vColor;",
+      "varying vec2 vUv;",
+      "uniform sampler2D uTex;",
+      "void main() {",
+      "  vec4 sampleColor = texture2D(uTex, vUv);",
+      "  gl_FragColor = vec4(sampleColor.rgb * vColor, 1.0);",
+      "}"
+    ].join("\n");
+
+    function compileShader(type, source) {
+      const shader = modelGl.createShader(type);
+      modelGl.shaderSource(shader, source);
+      modelGl.compileShader(shader);
+      if (!modelGl.getShaderParameter(shader, modelGl.COMPILE_STATUS)) {
+        const log = modelGl.getShaderInfoLog(shader) || "шейдер не собрался";
+        modelGl.deleteShader(shader);
+        throw new Error(log);
+      }
+      return shader;
+    }
+
+    function initModelGl() {
+      if (modelGl || modelGlFailed) return;
+      modelGl = modelCanvas.getContext("webgl", { antialias: true, alpha: false, depth: true });
+      if (!modelGl) {
+        modelGlFailed = true;
+        document.getElementById("model-error").textContent = "в этом браузере нет WebGL";
+        return;
+      }
+      const deriv = modelGl.getExtension("OES_standard_derivatives");
+      const fragmentSource = deriv ? "#extension GL_OES_standard_derivatives : enable\n" + MODEL_FS : MODEL_FS_UNLIT;
+      try {
+        const vertex = compileShader(modelGl.VERTEX_SHADER, MODEL_VS);
+        const fragment = compileShader(modelGl.FRAGMENT_SHADER, fragmentSource);
+        modelProgram = modelGl.createProgram();
+        modelGl.attachShader(modelProgram, vertex);
+        modelGl.attachShader(modelProgram, fragment);
+        modelGl.bindAttribLocation(modelProgram, 0, "aPos");
+        modelGl.bindAttribLocation(modelProgram, 1, "aColor");
+        modelGl.linkProgram(modelProgram);
+        if (!modelGl.getProgramParameter(modelProgram, modelGl.LINK_STATUS)) {
+          throw new Error(modelGl.getProgramInfoLog(modelProgram) || "программа не собралась");
+        }
+        modelMvp = modelGl.getUniformLocation(modelProgram, "uMvp");
+        modelView = modelGl.getUniformLocation(modelProgram, "uView");
+        try {
+          const texVertex = compileShader(modelGl.VERTEX_SHADER, MODEL_TEX_VS);
+          const texFragment = compileShader(modelGl.FRAGMENT_SHADER, MODEL_TEX_FS);
+          texProgram = modelGl.createProgram();
+          modelGl.attachShader(texProgram, texVertex);
+          modelGl.attachShader(texProgram, texFragment);
+          modelGl.bindAttribLocation(texProgram, 0, "aPos");
+          modelGl.bindAttribLocation(texProgram, 1, "aColor");
+          modelGl.bindAttribLocation(texProgram, 2, "aUv");
+          modelGl.linkProgram(texProgram);
+          if (!modelGl.getProgramParameter(texProgram, modelGl.LINK_STATUS)) {
+            const log = modelGl.getProgramInfoLog(texProgram) || "текстура не собралась";
+            modelGl.deleteProgram(texProgram);
+            texProgram = null;
+            throw new Error(log);
+          }
+          texMvp = modelGl.getUniformLocation(texProgram, "uMvp");
+          texSampler = modelGl.getUniformLocation(texProgram, "uTex");
+        } catch (error) {
+          texProgram = null;
+          texMvp = null;
+          texSampler = null;
+        }
+      } catch (error) {
+        modelGlFailed = true;
+        modelProgram = null;
+        document.getElementById("model-error").textContent = "не собрался вид модели: " + error.message;
+      }
+    }
+
+    function deleteBufferSet(set) {
+      if (!set || !modelGl) return;
+      const gl = modelGl;
+      if (set.position) gl.deleteBuffer(set.position);
+      if (set.color) gl.deleteBuffer(set.color);
+      if (set.index) gl.deleteBuffer(set.index);
+      if (set.uv) gl.deleteBuffer(set.uv);
+      const groups = set.groups;
+      if (!groups) return;
+      if (groups.plain && groups.plain.index) gl.deleteBuffer(groups.plain.index);
+      (groups.textured || []).forEach((group) => {
+        if (group.index) gl.deleteBuffer(group.index);
+      });
+    }
+
+    function clearModelMesh() {
+      deleteBufferSet(modelBuffers);
+      modelBuffers = null;
+      modelMesh = null;
+      modelVerts = 0;
+      modelPlacement = null;
+    }
+
+    function boundsOf(positions) {
+      const min = [Infinity, Infinity, Infinity];
+      const max = [-Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < positions.length; i += 3) {
+        for (let axis = 0; axis < 3; axis++) {
+          const value = positions[i + axis];
+          if (value < min[axis]) min[axis] = value;
+          if (value > max[axis]) max[axis] = value;
+        }
+      }
+      return {
+        min, max,
+        center: [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2],
+        radius: Math.max(0.5, 0.5 * Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]))
+      };
+    }
+
+    function viewBasis(yaw, pitch) {
+      const cp = Math.cos(pitch);
+      const sp = Math.sin(pitch);
+      const zx = cp * Math.sin(yaw);
+      const zy = cp * Math.cos(yaw);
+      const zz = sp;
+      let xx = -zy;
+      let xy = zx;
+      let xz = 0;
+      let len = Math.hypot(xx, xy, xz) || 1;
+      xx /= len; xy /= len; xz /= len;
+      let yx = zy * xz - zz * xy;
+      let yy = zz * xx - zx * xz;
+      let yz = zx * xy - zy * xx;
+      len = Math.hypot(yx, yy, yz) || 1;
+      return { right: [xx, xy, xz], up: [yx / len, yy / len, yz / len] };
+    }
+
+    function fitZoom(mesh, yaw, pitch, aspect) {
+      const basis = viewBasis(yaw, pitch);
+      const center = mesh.center;
+      let maxX = 0.001;
+      let maxY = 0.001;
+      for (const x of [mesh.min[0], mesh.max[0]]) {
+        for (const y of [mesh.min[1], mesh.max[1]]) {
+          for (const z of [mesh.min[2], mesh.max[2]]) {
+            const vx = x - center[0];
+            const vy = y - center[1];
+            const vz = z - center[2];
+            const px = Math.abs(vx * basis.right[0] + vy * basis.right[1] + vz * basis.right[2]);
+            const py = Math.abs(vx * basis.up[0] + vy * basis.up[1] + vz * basis.up[2]);
+            if (px > maxX) maxX = px;
+            if (py > maxY) maxY = py;
+          }
+        }
+      }
+      const tan = Math.tan(0.45);
+      const dist = Math.max(maxY / tan, maxX / (tan * Math.max(aspect, 0.35))) * 1.16;
+      return Math.min(8, Math.max(0.2, dist / mesh.radius));
+    }
+
+    function ensureFramed() {
+      if (cameraAim) return;
+      if (openPanel !== "model" || !modelMesh || !modelFile) return;
+      const width = modelCanvas.clientWidth;
+      const height = modelCanvas.clientHeight;
+      if (width < 240 || height < 240) return;
+      const size = Math.round(width) + "x" + Math.round(height);
+      const sameFile = framedFile === modelFile;
+      const sameSize = frameSize === size;
+      if (sameFile && (userMoved || sameSize)) return;
+      const dx = modelMesh.max[0] - modelMesh.min[0];
+      const dy = modelMesh.max[1] - modelMesh.min[1];
+      const yaw = (dx >= dy ? 0.42 : Math.PI / 2 + 0.42);
+      const pitch = 0.95;
+      viewYaw = yaw;
+      viewPitch = pitch;
+      viewZoom = fitZoom(modelMesh, yaw, pitch, width / height);
+      framedFile = modelFile;
+      frameSize = size;
+      userMoved = false;
+    }
+
+    function uploadModel(payload) {
+      initModelGl();
+      if (!modelGl || !modelProgram) return false;
+      const positions = payload.positions || [];
+      const indices = payload.indices || [];
+      if (positions.length < 9 || indices.length < 3) return false;
+      const colors = new Float32Array(positions.length);
+      const source = payload.colors || [];
+      if (source.length === positions.length) {
+        for (let i = 0; i < source.length; i++) colors[i] = source[i] / 255;
+      } else {
+        for (let i = 0; i < colors.length; i += 3) {
+          colors[i] = 0.78;
+          colors[i + 1] = 0.8;
+          colors[i + 2] = 0.74;
+        }
+      }
+      let maxIndex = 0;
+      for (let i = 0; i < indices.length; i++) if (indices[i] > maxIndex) maxIndex = indices[i];
+      const uint32 = maxIndex > 65535;
+      if (uint32 && !modelGl.getExtension("OES_element_index_uint")) return false;
+      const gl = modelGl;
+      const made = [];
+      function makeBuffer(target, data) {
+        const buffer = gl.createBuffer();
+        made.push(buffer);
+        gl.bindBuffer(target, buffer);
+        gl.bufferData(target, data, gl.STATIC_DRAW);
+        return buffer;
+      }
+      try {
+        const positionBuffer = makeBuffer(gl.ARRAY_BUFFER, new Float32Array(positions));
+        const colorBuffer = makeBuffer(gl.ARRAY_BUFFER, colors);
+        const split = splitMesh(indices, payload.uvs, payload.materials, positions.length);
+        let indexBuffer = null;
+        let uvBuffer = null;
+        let groups = null;
+        if (split) {
+          uvBuffer = makeBuffer(gl.ARRAY_BUFFER, new Float32Array(payload.uvs));
+          const groupName = textureGroupOf(modelFile);
+          const plain = split.plain.length
+            ? {
+              index: makeBuffer(gl.ELEMENT_ARRAY_BUFFER, uint32 ? new Uint32Array(split.plain) : new Uint16Array(split.plain)),
+              count: split.plain.length
+            }
+            : null;
+          const textured = split.named.map((item) => ({
+            name: item.name,
+            key: ensureTexture(groupName, item.name),
+            index: makeBuffer(gl.ELEMENT_ARRAY_BUFFER, uint32 ? new Uint32Array(item.indices) : new Uint16Array(item.indices)),
+            count: item.indices.length
+          }));
+          groups = { plain, textured };
+        } else {
+          indexBuffer = makeBuffer(gl.ELEMENT_ARRAY_BUFFER, uint32 ? new Uint32Array(indices) : new Uint16Array(indices));
+        }
+        deleteBufferSet(modelBuffers);
+        modelBuffers = {
+          position: positionBuffer,
+          color: colorBuffer,
+          index: indexBuffer,
+          uv: uvBuffer,
+          count: indices.length,
+          uint32,
+          groups
+        };
+        modelPlacement = readPlacement(payload.placement);
+        modelMesh = boundsOf(positions);
+        modelVerts = payload.vertices || (positions.length / 3);
+        return true;
+      } catch (error) {
+        made.forEach((buffer) => gl.deleteBuffer(buffer));
+        return false;
+      }
+    }
+
+    function renderModelChrome() {
+      const khesina = /b0048\.dff$/i.test(modelFile) || /хесина/i.test(modelLabel);
+      document.getElementById("model-title").textContent = modelHeadline;
+      document.getElementById("model-name").textContent = modelLabel || "";
+      document.getElementById("model-file").textContent = modelFile || "";
+      document.getElementById("model-meta").textContent = modelVerts ? (modelVerts + " вершин") : "";
+      const status = document.getElementById("model-status");
+      if (khesina) {
+        status.textContent = stampAge != null && stampAge <= 120
+          ? "Хесина 21 — обновляется по снимкам"
+          : "Хесина 21 — сетка на диске";
+      } else {
+        status.textContent = modelLabel || "";
+      }
+    }
+
+    function placeOfMesh(file) {
+      const path = String(file || "").replace(/\\/g, "/");
+      if (/^models\/buildings\/b0048\.dff$/i.test(path)) return "khesina-21";
+      return "";
+    }
+
+    function textureGroupOf(file) {
+      const path = String(file || "").replace(/\\/g, "/");
+      if (/(^|\/)models\/buildings(\/|$)/i.test(path)) return "buildings";
+      if (/(^|\/)models\/ground(\/|$)/i.test(path)) return "ground";
+      return "";
+    }
+
+    function readPlacement(value) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+      const x = Number(value.x);
+      const y = Number(value.y);
+      const z = Number(value.z);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return null;
+      return { x, y, z };
+    }
+
+    function readVec3(value) {
+      if (Array.isArray(value) && value.length >= 3) {
+        const v = [Number(value[0]), Number(value[1]), Number(value[2])];
+        if (v.every(Number.isFinite)) return v;
+      }
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        const v = [Number(value.x), Number(value.y), Number(value.z)];
+        if (v.every(Number.isFinite)) return v;
+      }
+      return null;
+    }
+
+    function fovRadians(fov) {
+      const n = Number(fov);
+      if (!Number.isFinite(n) || n <= 0) return 0.9;
+      if (n > Math.PI) return n * Math.PI / 180;
+      return n;
+    }
+
+    function isPow2(value) {
+      return value > 0 && (value & (value - 1)) === 0;
+    }
+
+    function splitMesh(indices, uvs, materials, positionCount) {
+      const vertexCount = (positionCount / 3) | 0;
+      if (positionCount !== vertexCount * 3) return null;
+      if (!Array.isArray(uvs) || uvs.length !== vertexCount * 2) return null;
+      const triCount = (indices.length / 3) | 0;
+      if (indices.length !== triCount * 3) return null;
+      if (!Array.isArray(materials) || materials.length !== triCount) return null;
+      const named = new Map();
+      const plain = [];
+      let namedCount = 0;
+      for (let tri = 0; tri < triCount; tri++) {
+        const name = typeof materials[tri] === "string" ? materials[tri] : "";
+        const a = indices[tri * 3];
+        const b = indices[tri * 3 + 1];
+        const c = indices[tri * 3 + 2];
+        if (!name) {
+          plain.push(a, b, c);
+          continue;
+        }
+        let bucket = named.get(name);
+        if (!bucket) {
+          bucket = [];
+          named.set(name, bucket);
+        }
+        bucket.push(a, b, c);
+        namedCount += 1;
+      }
+      if (!namedCount) return null;
+      const groups = [];
+      named.forEach((list, name) => groups.push({ name, indices: list }));
+      return { plain, named: groups };
+    }
+
+    function uploadTextureImage(entry, image) {
+      const gl = modelGl;
+      const texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      const pot = isPow2(image.width) && isPow2(image.height);
+      const wrap = pot ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      if (pot) {
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      } else {
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      }
+      entry.texture = texture;
+      entry.status = "ready";
+    }
+
+    function ensureTexture(group, name) {
+      const key = group + "\n" + name;
+      if (textureCache.has(key)) return key;
+      const entry = { status: "loading", texture: null };
+      textureCache.set(key, entry);
+      if (!group || !name) {
+        entry.status = "error";
+        return key;
+      }
+      const image = new Image();
+      image.onload = () => {
+        if (!modelGl || modelGlFailed) {
+          entry.status = "error";
+          return;
+        }
+        try {
+          uploadTextureImage(entry, image);
+        } catch (error) {
+          if (entry.texture && modelGl) {
+            modelGl.deleteTexture(entry.texture);
+            entry.texture = null;
+          }
+          entry.status = "error";
+        }
+      };
+      image.onerror = () => { entry.status = "error"; };
+      image.src = "/api/texture?group=" + encodeURIComponent(group) + "&name=" + encodeURIComponent(name);
+      return key;
+    }
+
+    function viewKey(view) {
+      if (!view) return "";
+      if (view.id != null && view.id !== "") return String(view.id);
+      if (view.photo) return "photo:" + view.photo;
+      if (view.side) return "side:" + view.side;
+      return "";
+    }
+
+    function hideShot() {
+      const frame = document.getElementById("model-shot");
+      const img = document.getElementById("model-photo");
+      const host = document.getElementById("model-views");
+      if (frame) frame.hidden = true;
+      if (img) {
+        img.hidden = true;
+        img.dataset.src = "";
+        img.removeAttribute("src");
+      }
+      if (host) {
+        host.hidden = true;
+        host.replaceChildren();
+      }
+    }
+
+    function showNoShot() {
+      const frame = document.getElementById("model-shot");
+      const img = document.getElementById("model-photo");
+      const empty = document.getElementById("model-shot-empty");
+      if (frame) frame.hidden = false;
+      if (img) {
+        img.hidden = true;
+        img.dataset.src = "";
+        img.removeAttribute("src");
+      }
+      if (empty) empty.hidden = false;
+    }
+
+    function paintPhoto(place, view) {
+      const photo = view && typeof view.photo === "string" ? view.photo : "";
+      if (!photo) {
+        showNoShot();
+        return;
+      }
+      const frame = document.getElementById("model-shot");
+      const img = document.getElementById("model-photo");
+      const empty = document.getElementById("model-shot-empty");
+      if (frame) frame.hidden = false;
+      if (!img) return;
+      const src = "/api/photo?place=" + encodeURIComponent(place) + "&name=" + encodeURIComponent(photo);
+      img.alt = view.side || view.id || "снимок места";
+      if (img.dataset.src === src && !img.hidden) {
+        if (empty) empty.hidden = true;
+        return;
+      }
+      photoEpoch += 1;
+      const epoch = photoEpoch;
+      img.dataset.epoch = String(epoch);
+      img.dataset.src = src;
+      if (empty && img.hidden) empty.hidden = true;
+      const probe = new Image();
+      probe.onload = () => {
+        if (epoch !== photoEpoch) return;
+        img.hidden = false;
+        if (empty) empty.hidden = true;
+        if (img.getAttribute("src") !== src) img.src = src;
+      };
+      probe.onerror = () => {
+        if (epoch !== photoEpoch) return;
+        showNoShot();
+      };
+      probe.src = src;
+    }
+
+    function releaseAim() {
+      cameraAim = null;
+      if (!userMoved) {
+        framedFile = "";
+        frameSize = "";
+        ensureFramed();
+      }
+    }
+
+    function aimFromView(view) {
+      const eye = readVec3(view && view.eye);
+      const look = readVec3(view && view.look);
+      if (!eye || !look || !modelPlacement) {
+        releaseAim();
+        return;
+      }
+      const eyeM = [eye[0] - modelPlacement.x, eye[1] - modelPlacement.y, eye[2] - modelPlacement.z];
+      const lookM = [look[0] - modelPlacement.x, look[1] - modelPlacement.y, look[2] - modelPlacement.z];
+      const dx = eyeM[0] - lookM[0];
+      const dy = eyeM[1] - lookM[1];
+      const dz = eyeM[2] - lookM[2];
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist < 0.05) {
+        releaseAim();
+        return;
+      }
+      cameraAim = { look: lookM, dist, fov: fovRadians(view.fov) };
+      viewYaw = Math.atan2(dx, dy);
+      viewPitch = Math.asin(Math.max(-1, Math.min(1, dz / dist)));
+      viewZoom = 1;
+    }
+
+    function showView(place, view, snapCamera) {
+      paintPhoto(place, view);
+      if (!snapCamera) return;
+      if (!view || !readVec3(view.eye)) {
+        releaseAim();
+        return;
+      }
+      aimFromView(view);
+    }
+
+    function applyViews(place, views) {
+      const host = document.getElementById("model-views");
+      if (host) host.replaceChildren();
+      if (!views.length) {
+        if (host) host.hidden = true;
+        selectedViewKey = "";
+        showNoShot();
+        releaseAim();
+        return;
+      }
+      const keep = views.find((view) => viewKey(view) === selectedViewKey);
+      const chosen = keep || views[0];
+      selectedViewKey = viewKey(chosen);
+      if (host && views.length > 1) {
+        host.hidden = false;
+        views.forEach((view) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = view.side || view.id || "вид";
+          button.setAttribute("aria-pressed", viewKey(view) === selectedViewKey ? "true" : "false");
+          button.addEventListener("click", () => {
+            selectedViewKey = viewKey(view);
+            host.querySelectorAll("button").forEach((item) => {
+              item.setAttribute("aria-pressed", item === button ? "true" : "false");
+            });
+            showView(place, view, true);
+          });
+          host.appendChild(button);
+        });
+      } else if (host) {
+        host.hidden = true;
+      }
+      showView(place, chosen, !userMoved || !keep);
+    }
+
+    async function refreshViews(file, meshToken) {
+      const serial = ++viewsSerial;
+      const place = placeOfMesh(file);
+      if (!place) {
+        if (serial !== viewsSerial || meshToken !== modelToken) return;
+        hideShot();
+        selectedViewKey = "";
+        cameraAim = null;
+        return;
+      }
+      try {
+        const response = await fetch("/api/views?place=" + encodeURIComponent(place), { cache: "no-store" });
+        if (serial !== viewsSerial || meshToken !== modelToken || file !== modelFile) return;
+        if (!response.ok) throw new Error("views " + response.status);
+        const data = await response.json();
+        if (serial !== viewsSerial || meshToken !== modelToken || file !== modelFile) return;
+        const views = data && Array.isArray(data.views) ? data.views : [];
+        applyViews(place, views);
+      } catch (error) {
+        if (serial !== viewsSerial || meshToken !== modelToken || file !== modelFile) return;
+        selectedViewKey = "";
+        showNoShot();
+        releaseAim();
+      }
+    }
+
+    async function loadMesh(file, reason) {
+      const token = ++modelToken;
+      const previous = modelFile;
+      modelFile = file || "";
+      if (previous !== modelFile && !placeOfMesh(modelFile)) hideShot();
+      const sameFile = !!(modelBuffers && goodFile && goodFile === modelFile);
+      if (reason === "pick") modelHeadline = "Модель";
+      if (reason === "switch") modelHeadline = "Модель — свежий файл";
+      const errorBox = document.getElementById("model-error");
+      if (!modelFile) {
+        clearModelMesh();
+        goodFile = "";
+        loadedHash = "";
+        errorBox.textContent = "нет файла дома улица Хесина, 21";
+        renderModelChrome();
+        refreshViews("", token);
+        return;
+      }
+      if (!sameFile) errorBox.textContent = "";
+      try {
+        const response = await fetch("/api/mesh?file=" + encodeURIComponent(modelFile), { cache: "no-store" });
+        const payload = await response.json();
+        if (token !== modelToken) return;
+        if (!payload.ok) {
+          if (sameFile) {
+            errorBox.textContent = "файл пишется";
+            return;
+          }
+          clearModelMesh();
+          goodFile = "";
+          loadedHash = "";
+          modelLabel = payload.label || "";
+          errorBox.textContent = payload.error || "меш не прочитан";
+          renderModelChrome();
+          refreshViews(modelFile, token);
+          return;
+        }
+        if (!uploadModel(payload)) {
+          if (sameFile) {
+            errorBox.textContent = "файл пишется";
+            return;
+          }
+          clearModelMesh();
+          errorBox.textContent = (payload.file || modelFile) + ": меш не собран";
+          renderModelChrome();
+          refreshViews(modelFile, token);
+          return;
+        }
+        goodFile = modelFile;
+        modelLabel = payload.label || modelLabel;
+        loadedHash = payload.hash || "";
+        loadedMtime = payload.mtime_ns || 0;
+        loadedSize = payload.size || 0;
+        if (payload.age != null) stampAge = payload.age;
+        if (previous !== modelFile) {
+          userMoved = false;
+          cameraAim = null;
+          selectedViewKey = "";
+        }
+        errorBox.textContent = "";
+        renderModelChrome();
+        ensureFramed();
+        refreshViews(modelFile, token);
+      } catch (error) {
+        if (token !== modelToken) return;
+        if (sameFile) {
+          errorBox.textContent = "файл пишется";
+          return;
+        }
+        clearModelMesh();
+        errorBox.textContent = (modelFile ? modelFile + ": " : "") + error.message;
+        renderModelChrome();
+        refreshViews(modelFile, token);
+      }
+    }
+
+    async function pollStamp() {
+      if (!modelFile || stampBusy) return;
+      stampBusy = true;
+      const watched = modelFile;
+      try {
+        const response = await fetch("/api/model-stamp?file=" + encodeURIComponent(watched), { cache: "no-store" });
+        if (!response.ok) throw new Error("stamp " + response.status);
+        const data = await response.json();
+        if (watched !== modelFile || !data.ok) return;
+        stampAge = data.age;
+        renderModelChrome();
+        if (!loadedHash) return;
+        const changed = data.hash !== loadedHash || data.mtime_ns !== loadedMtime || data.size !== loadedSize;
+        if (!changed) return;
+        await loadMesh(watched, "reload");
+      } catch (error) {
+        /* последняя сетка остаётся на экране */
+      } finally {
+        stampBusy = false;
+      }
+    }
+
+    async function pollDff() {
+      if (dffBusy) return;
+      dffBusy = true;
+      try {
+        const response = await fetch("/api/dff-mtimes", { cache: "no-store" });
+        if (!response.ok) throw new Error("dff " + response.status);
+        const data = await response.json();
+        const next = new Map();
+        let changed = null;
+        let changedStamp = -1;
+        const known = dffKnown;
+        (data.files || []).forEach((item) => {
+          const stamp = String(item.mtime_ns) + ":" + String(item.size);
+          next.set(item.file, stamp);
+          if (known && known.get(item.file) !== stamp && item.mtime_ns >= changedStamp) {
+            changed = item.file;
+            changedStamp = item.mtime_ns;
+          }
+        });
+        dffKnown = next;
+        if (known && changed && changed !== modelFile) loadMesh(changed, "switch");
+      } catch (error) {
+        if (!modelMesh) {
+          const box = document.getElementById("model-error");
+          if (box && !box.textContent) box.textContent = "нет списка моделей: " + error.message;
+        }
+      } finally {
+        dffBusy = false;
+      }
+    }
+
+    function resizeModel() {
+      if (openPanel !== "model") return;
+      const rect = modelCanvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(1, Math.round(rect.width * dpr));
+      const height = Math.max(1, Math.round(rect.height * dpr));
+      if (modelCanvas.width !== width || modelCanvas.height !== height) {
+        modelCanvas.width = width;
+        modelCanvas.height = height;
+      }
+    }
+
+    function lookAt(eye, center, up) {
+      let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+      let len = Math.hypot(zx, zy, zz) || 1;
+      zx /= len; zy /= len; zz /= len;
+      let xx = up[1] * zz - up[2] * zy;
+      let xy = up[2] * zx - up[0] * zz;
+      let xz = up[0] * zy - up[1] * zx;
+      len = Math.hypot(xx, xy, xz);
+      if (len < 1e-6) {
+        const alt = Math.abs(up[2]) > 0.9 ? [0, 1, 0] : [0, 0, 1];
+        xx = alt[1] * zz - alt[2] * zy;
+        xy = alt[2] * zx - alt[0] * zz;
+        xz = alt[0] * zy - alt[1] * zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+      }
+      xx /= len; xy /= len; xz /= len;
+      let yx = zy * xz - zz * xy;
+      let yy = zz * xx - zx * xz;
+      let yz = zx * xy - zy * xx;
+      len = Math.hypot(yx, yy, yz) || 1;
+      yx /= len; yy /= len; yz /= len;
+      const out = new Float32Array(16);
+      out[0] = xx; out[1] = yx; out[2] = zx;
+      out[4] = xy; out[5] = yy; out[6] = zy;
+      out[8] = xz; out[9] = yz; out[10] = zz;
+      out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+      out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+      out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+      out[15] = 1;
+      return out;
+    }
+
+    function perspective(fovy, aspect, near, far) {
+      const f = 1 / Math.tan(fovy / 2);
+      const nf = 1 / (near - far);
+      const out = new Float32Array(16);
+      out[0] = f / aspect;
+      out[5] = f;
+      out[10] = (far + near) * nf;
+      out[11] = -1;
+      out[14] = 2 * far * near * nf;
+      return out;
+    }
+
+    function multiplyMat4(a, b) {
+      const out = new Float32Array(16);
+      for (let col = 0; col < 4; col++) {
+        for (let row = 0; row < 4; row++) {
+          out[col * 4 + row] =
+            a[row] * b[col * 4] +
+            a[4 + row] * b[col * 4 + 1] +
+            a[8 + row] * b[col * 4 + 2] +
+            a[12 + row] * b[col * 4 + 3];
+        }
+      }
+      return out;
+    }
+
+    function bindModelGeometry(withUv) {
+      const gl = modelGl;
+      gl.bindBuffer(gl.ARRAY_BUFFER, modelBuffers.position);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, modelBuffers.color);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      if (withUv && modelBuffers.uv) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, modelBuffers.uv);
+        gl.enableVertexAttribArray(2);
+        gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+      } else {
+        gl.disableVertexAttribArray(2);
+      }
+    }
+
+    function drawModelElements(indexBuffer, count) {
+      const gl = modelGl;
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+      const type = modelBuffers.uint32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+      gl.drawElements(gl.TRIANGLES, count, type, 0);
+    }
+
+    function drawModel() {
+      if (openPanel !== "model") return;
+      initModelGl();
+      if (!modelGl || !modelProgram) return;
+      resizeModel();
+      ensureFramed();
+      modelGl.viewport(0, 0, modelCanvas.width, modelCanvas.height);
+      modelGl.clearColor(0.08, 0.07, 0.06, 1);
+      modelGl.clear(modelGl.COLOR_BUFFER_BIT | modelGl.DEPTH_BUFFER_BIT);
+      modelGl.enable(modelGl.DEPTH_TEST);
+      modelGl.disable(modelGl.CULL_FACE);
+      if (!modelMesh || !modelBuffers) return;
+      const aspect = modelCanvas.width / Math.max(1, modelCanvas.height);
+      const cp = Math.cos(viewPitch);
+      const sp = Math.sin(viewPitch);
+      let dist;
+      let eye;
+      let target;
+      let fov;
+      if (cameraAim) {
+        dist = cameraAim.dist * viewZoom;
+        eye = [
+          cameraAim.look[0] + dist * cp * Math.sin(viewYaw),
+          cameraAim.look[1] + dist * cp * Math.cos(viewYaw),
+          cameraAim.look[2] + dist * sp
+        ];
+        target = cameraAim.look;
+        fov = cameraAim.fov;
+      } else {
+        dist = modelMesh.radius * viewZoom;
+        eye = [
+          modelMesh.center[0] + dist * cp * Math.sin(viewYaw),
+          modelMesh.center[1] + dist * cp * Math.cos(viewYaw),
+          modelMesh.center[2] + dist * sp
+        ];
+        target = modelMesh.center;
+        fov = 0.9;
+      }
+      const view = lookAt(eye, target, [0, 0, 1]);
+      const near = Math.max(0.05, modelMesh.radius * 0.01);
+      let far = dist + modelMesh.radius * 12;
+      if (cameraAim) {
+        far += Math.hypot(
+          target[0] - modelMesh.center[0],
+          target[1] - modelMesh.center[1],
+          target[2] - modelMesh.center[2]
+        );
+      }
+      const mvp = multiplyMat4(perspective(fov, aspect, near, far), view);
+      const groups = modelBuffers.groups;
+      if (!groups) {
+        modelGl.useProgram(modelProgram);
+        modelGl.uniformMatrix4fv(modelMvp, false, mvp);
+        modelGl.uniformMatrix4fv(modelView, false, view);
+        bindModelGeometry(false);
+        drawModelElements(modelBuffers.index, modelBuffers.count);
+        return;
+      }
+      if (groups.plain && groups.plain.count) {
+        modelGl.useProgram(modelProgram);
+        modelGl.uniformMatrix4fv(modelMvp, false, mvp);
+        modelGl.uniformMatrix4fv(modelView, false, view);
+        bindModelGeometry(false);
+        drawModelElements(groups.plain.index, groups.plain.count);
+      }
+      groups.textured.forEach((group) => {
+        const entry = textureCache.get(group.key);
+        const ready = texProgram && entry && entry.status === "ready" && entry.texture;
+        if (!ready) {
+          modelGl.useProgram(modelProgram);
+          modelGl.uniformMatrix4fv(modelMvp, false, mvp);
+          modelGl.uniformMatrix4fv(modelView, false, view);
+          bindModelGeometry(false);
+          drawModelElements(group.index, group.count);
+          return;
+        }
+        modelGl.useProgram(texProgram);
+        modelGl.uniformMatrix4fv(texMvp, false, mvp);
+        modelGl.activeTexture(modelGl.TEXTURE0);
+        modelGl.bindTexture(modelGl.TEXTURE_2D, entry.texture);
+        modelGl.uniform1i(texSampler, 0);
+        bindModelGeometry(true);
+        drawModelElements(group.index, group.count);
+      });
+    }
+
+    function modelFrame() {
+      try { drawModel(); } catch (error) {
+        const box = document.getElementById("model-error");
+        if (box && !box.dataset.stuck) {
+          box.dataset.stuck = "1";
+          box.textContent = "вид модели: " + error.message;
+        }
+      }
+      requestAnimationFrame(modelFrame);
+    }
+
+    modelCanvas.addEventListener("pointerdown", (event) => {
+      modelDrag = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      modelCanvas.setPointerCapture(event.pointerId);
+      modelCanvas.classList.add("dragging");
+    });
+    modelCanvas.addEventListener("pointermove", (event) => {
+      if (!modelDrag || modelDrag.id !== event.pointerId) return;
+      const dx = event.clientX - modelDrag.x;
+      const dy = event.clientY - modelDrag.y;
+      if (dx || dy) userMoved = true;
+      viewYaw += dx * 0.01;
+      viewPitch += dy * 0.01;
+      const pitchMax = cameraAim ? 1.45 : 1.35;
+      const pitchMin = cameraAim ? -1.2 : 0.15;
+      if (viewPitch > pitchMax) viewPitch = pitchMax;
+      if (viewPitch < pitchMin) viewPitch = pitchMin;
+      modelDrag.x = event.clientX;
+      modelDrag.y = event.clientY;
+    });
+    function endModelDrag(event) {
+      if (!modelDrag || (event && modelDrag.id !== event.pointerId)) return;
+      modelDrag = null;
+      modelCanvas.classList.remove("dragging");
+    }
+    modelCanvas.addEventListener("pointerup", endModelDrag);
+    modelCanvas.addEventListener("pointercancel", endModelDrag);
+    modelCanvas.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      userMoved = true;
+      const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+      viewZoom *= Math.exp(delta * 0.0012);
+      if (viewZoom < 0.2) viewZoom = 0.2;
+      if (viewZoom > 8) viewZoom = 8;
+    }, { passive: false });
+
+    const modelPhoto = document.getElementById("model-photo");
+    if (modelPhoto) {
+      modelPhoto.addEventListener("error", () => {
+        if (String(photoEpoch) !== (modelPhoto.dataset.epoch || "")) return;
+        modelPhoto.hidden = true;
+        const empty = document.getElementById("model-shot-empty");
+        if (empty) empty.hidden = false;
+      });
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    initModelGl();
+    requestAnimationFrame(frame);
+    requestAnimationFrame(modelFrame);
+    loadMesh(DEFAULT_MESH, "boot");
+    poll();
+    pollJournal();
+    pollDff();
+    setInterval(poll, 1000);
+    setInterval(pollJournal, 1500);
+    setInterval(pollDff, 1000);
+    setInterval(pollStamp, 1000);
+  </script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const tileText = params.get("tiles") || "";
+      if (!tileText.trim()) return;
+      window.ready = false;
+      window.previewSkipped = [];
+      window.previewError = "";
+      window.previewMark = "";
+      document.body.classList.add("shot");
+
+      const preview = document.getElementById("preview");
+      const VS = [
+        "attribute vec3 aPos;",
+        "attribute vec3 aColor;",
+        "uniform mat4 uMvp;",
+        "uniform mat4 uView;",
+        "varying vec3 vColor;",
+        "varying vec3 vView;",
+        "void main() {",
+        "  vec4 viewPos = uView * vec4(aPos, 1.0);",
+        "  vView = viewPos.xyz;",
+        "  vColor = aColor;",
+        "  gl_Position = uMvp * vec4(aPos, 1.0);",
+        "}"
+      ].join("\n");
+      const FS = [
+        "precision mediump float;",
+        "varying vec3 vColor;",
+        "varying vec3 vView;",
+        "void main() {",
+        "  vec3 n = normalize(cross(dFdx(vView), dFdy(vView)));",
+        "  float shade = 0.55 + 0.45 * abs(dot(normalize(n), normalize(vec3(0.25, 0.45, 0.86))));",
+        "  gl_FragColor = vec4(vColor * shade, 1.0);",
+        "}"
+      ].join("\n");
+      const FS_LINE = [
+        "precision mediump float;",
+        "varying vec3 vColor;",
+        "void main() { gl_FragColor = vec4(vColor, 1.0); }"
+      ].join("\n");
+      const NEAR = 0.1;
+
+      function compile(gl, type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const log = gl.getShaderInfoLog(shader) || "shader";
+          gl.deleteShader(shader);
+          throw new Error(log);
+        }
+        return shader;
+      }
+
+      function program(gl, fragment) {
+        const vs = compile(gl, gl.VERTEX_SHADER, VS);
+        const fs = compile(gl, gl.FRAGMENT_SHADER, fragment);
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.bindAttribLocation(prog, 0, "aPos");
+        gl.bindAttribLocation(prog, 1, "aColor");
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          throw new Error(gl.getProgramInfoLog(prog) || "link");
+        }
+        return prog;
+      }
+
+      function meshRel(token) {
+        const text = token.trim().replace(/\\/g, "/");
+        const models = text.toLowerCase().indexOf("models/");
+        if (models >= 0) return text.slice(models);
+        const stem = text.replace(/\.dff$/i, "").toLowerCase();
+        const folder = stem.charAt(0) === "b" ? "buildings" : "ground";
+        return "models/" + folder + "/" + stem + ".dff";
+      }
+
+      function nums(text) {
+        if (!text) return null;
+        const parts = text.split(",").map((item) => Number(item.trim()));
+        if (parts.length < 2 || parts.some((item) => !Number.isFinite(item))) return null;
+        return parts;
+      }
+
+      function lookAt(eye, center, up) {
+        let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+        let len = Math.hypot(zx, zy, zz) || 1;
+        zx /= len; zy /= len; zz /= len;
+        let xx = up[1] * zz - up[2] * zy;
+        let xy = up[2] * zx - up[0] * zz;
+        let xz = up[0] * zy - up[1] * zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+        xx /= len; xy /= len; xz /= len;
+        let yx = zy * xz - zz * xy;
+        let yy = zz * xx - zx * xz;
+        let yz = zx * xy - zy * xx;
+        len = Math.hypot(yx, yy, yz) || 1;
+        yx /= len; yy /= len; yz /= len;
+        const out = new Float32Array(16);
+        out[0] = xx; out[1] = yx; out[2] = zx;
+        out[4] = xy; out[5] = yy; out[6] = zy;
+        out[8] = xz; out[9] = yz; out[10] = zz;
+        out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+        out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+        out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+        out[15] = 1;
+        return out;
+      }
+
+      function perspective(fovy, aspect, near, far) {
+        const f = 1 / Math.tan(fovy / 2);
+        const nf = 1 / (near - far);
+        const out = new Float32Array(16);
+        out[0] = f / aspect;
+        out[5] = f;
+        out[10] = (far + near) * nf;
+        out[11] = -1;
+        out[14] = 2 * far * near * nf;
+        return out;
+      }
+
+      function ortho(left, right, bottom, top, near, far) {
+        const out = new Float32Array(16);
+        const rl = right - left;
+        const tb = top - bottom;
+        const fn = far - near;
+        out[0] = 2 / rl;
+        out[5] = 2 / tb;
+        out[10] = -2 / fn;
+        out[12] = -(right + left) / rl;
+        out[13] = -(top + bottom) / tb;
+        out[14] = -(far + near) / fn;
+        out[15] = 1;
+        return out;
+      }
+
+      function multiply(a, b) {
+        const out = new Float32Array(16);
+        for (let col = 0; col < 4; col++) {
+          for (let row = 0; row < 4; row++) {
+            out[col * 4 + row] =
+              a[row] * b[col * 4] +
+              a[4 + row] * b[col * 4 + 1] +
+              a[8 + row] * b[col * 4 + 2] +
+              a[12 + row] * b[col * 4 + 3];
+          }
+        }
+        return out;
+      }
+
+      function rotatePlace(x, y, z, place) {
+        const rx = (place.rx || 0) * Math.PI / 180;
+        const ry = (place.ry || 0) * Math.PI / 180;
+        const rz = (place.rz || 0) * Math.PI / 180;
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const y1 = y * cx - z * sx;
+        const z1 = y * sx + z * cx;
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const x2 = x * cy + z1 * sy;
+        const z2 = -x * sy + z1 * cy;
+        const cz = Math.cos(rz), sz = Math.sin(rz);
+        return [
+          x2 * cz - y1 * sz + place.x,
+          x2 * sz + y1 * cz + place.y,
+          z2 + place.z
+        ];
+      }
+
+      function pushBox(positions, colors, origin, axisX, axisY, sizeX, sizeY, z0, height, rgb) {
+        const hx = sizeX * 0.5;
+        const hy = sizeY * 0.5;
+        const z1 = z0 + height;
+        const corner = (dx, dy, z) => [
+          origin[0] + axisX[0] * dx + axisY[0] * dy,
+          origin[1] + axisX[1] * dx + axisY[1] * dy,
+          z
+        ];
+        const verts = [
+          corner(-hx, -hy, z0), corner(hx, -hy, z0), corner(hx, hy, z0), corner(-hx, hy, z0),
+          corner(-hx, -hy, z1), corner(hx, -hy, z1), corner(hx, hy, z1), corner(-hx, hy, z1)
+        ];
+        const quads = [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]];
+        const base = positions.length / 3;
+        verts.forEach((point) => {
+          positions.push(point[0], point[1], point[2]);
+          colors.push(rgb[0], rgb[1], rgb[2]);
+        });
+        const indices = [];
+        quads.forEach((quad) => {
+          indices.push(base + quad[0], base + quad[1], base + quad[2], base + quad[0], base + quad[2], base + quad[3]);
+        });
+        return indices;
+      }
+
+      function groundHeight(parts, look) {
+        const grounds = parts.filter((part) => /\/g\d+\.dff$/i.test(part.file));
+        const pool = grounds.length ? grounds : parts;
+        let best = null;
+        let bestD = Infinity;
+        pool.forEach((part) => {
+          const dx = look[0] - part.placement.x;
+          const dy = look[1] - part.placement.y;
+          const dist = dx * dx + dy * dy;
+          if (dist < bestD) {
+            bestD = dist;
+            best = part.placement.z;
+          }
+        });
+        return best == null ? 0 : best;
+      }
+
+      async function run() {
+        const tokens = tileText.split(",").map((item) => item.trim()).filter(Boolean);
+        const parts = [];
+        for (const token of tokens) {
+          const rel = meshRel(token);
+          try {
+            const response = await fetch("/api/mesh?file=" + encodeURIComponent(rel), { cache: "no-store" });
+            const payload = await response.json();
+            if (!payload.ok) {
+              window.previewSkipped.push(token + ": " + (payload.error || "unreadable"));
+              continue;
+            }
+            if (!payload.placement) {
+              window.previewSkipped.push(token + ": no placement");
+              continue;
+            }
+            parts.push({ file: rel, payload, placement: payload.placement });
+          } catch (error) {
+            window.previewSkipped.push(token + ": " + error.message);
+          }
+        }
+
+        const askedLook = nums(params.get("look")) || [0, 0, 0];
+        const askedCam = nums(params.get("cam"));
+        const groundZ = parts.length ? groundHeight(parts, askedLook) : (askedLook[2] || 0);
+        const look = askedLook.length >= 3 ? askedLook.slice(0, 3) : [askedLook[0], askedLook[1], groundZ + 1];
+        const cam = askedCam && askedCam.length >= 3
+          ? askedCam.slice(0, 3)
+          : [look[0] - 12, look[1], groundZ + 1.7];
+        const fov = Number(params.get("fov")) || 60;
+        const span = Number(params.get("span")) || 32;
+        const viewName = (params.get("view") || "street").toLowerCase();
+        const top = viewName === "top" || viewName === "ortho";
+
+        let fx = look[0] - cam[0];
+        let fy = look[1] - cam[1];
+        let flen = Math.hypot(fx, fy);
+        if (flen < 0.05) { fx = 0; fy = 1; flen = 1; }
+        fx /= flen; fy /= flen;
+        const forward = [fx, fy];
+        const right = [fy, -fx];
+
+        const positions = [];
+        const colors = [];
+        const indices = [];
+        parts.forEach((part) => {
+          const src = part.payload.positions || [];
+          const srcIndex = part.payload.indices || [];
+          const srcColor = part.payload.colors || [];
+          const base = positions.length / 3;
+          for (let i = 0; i < src.length; i += 3) {
+            const point = rotatePlace(src[i], src[i + 1], src[i + 2], part.placement);
+            positions.push(point[0], point[1], point[2]);
+            if (srcColor.length === src.length) {
+              colors.push(srcColor[i] / 255, srcColor[i + 1] / 255, srcColor[i + 2] / 255);
+            } else {
+              colors.push(0.62, 0.64, 0.58);
+            }
+          }
+          for (let i = 0; i < srcIndex.length; i++) indices.push(base + srcIndex[i]);
+        });
+
+        const personAt = [look[0], look[1]];
+        const carAt = [look[0] + right[0] * 2.6, look[1] + right[1] * 2.6];
+        pushBox(positions, colors, personAt, right, forward, 0.45, 0.3, groundZ, 1.8, [0.86, 0.22, 0.16]).forEach((index) => indices.push(index));
+        pushBox(positions, colors, carAt, right, forward, 1.8, 4.5, groundZ, 1.5, [0.2, 0.42, 0.78]).forEach((index) => indices.push(index));
+
+        const gridPos = [];
+        const gridCol = [];
+        if (top) {
+          const half = span * 0.5 + 1;
+          const x0 = Math.floor(look[0] - half);
+          const x1 = Math.ceil(look[0] + half);
+          const y0 = Math.floor(look[1] - half);
+          const y1 = Math.ceil(look[1] + half);
+          const gz = groundZ + 0.12;
+          const gray = [0.82, 0.8, 0.72];
+          for (let x = x0; x <= x1; x++) {
+            gridPos.push(x, y0, gz, x, y1, gz);
+            gridCol.push(gray[0], gray[1], gray[2], gray[0], gray[1], gray[2]);
+          }
+          for (let y = y0; y <= y1; y++) {
+            gridPos.push(x0, y, gz, x1, y, gz);
+            gridCol.push(gray[0], gray[1], gray[2], gray[0], gray[1], gray[2]);
+          }
+        }
+
+        const gl = preview.getContext("webgl", {
+          antialias: true,
+          alpha: false,
+          depth: true,
+          preserveDrawingBuffer: true
+        });
+        if (!gl) {
+          window.previewError = "no WebGL";
+          window.previewMark = viewName;
+          window.ready = true;
+          return;
+        }
+        const deriv = gl.getExtension("OES_standard_derivatives");
+        let shaded;
+        try {
+          shaded = program(gl, deriv ? "#extension GL_OES_standard_derivatives : enable\n" + FS : FS_LINE);
+        } catch (error) {
+          shaded = program(gl, FS_LINE);
+        }
+        const lined = program(gl, FS_LINE);
+        const uint32 = indices.some((index) => index > 65535);
+        if (uint32 && !gl.getExtension("OES_element_index_uint")) {
+          window.previewError = "mesh index too large";
+          window.previewMark = viewName;
+          window.ready = true;
+          return;
+        }
+
+        function bufferGeometry(pos, col, idx) {
+          const position = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, position);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+          const color = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, color);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(col), gl.STATIC_DRAW);
+          let index = null;
+          let count = pos.length / 3;
+          let kind = gl.UNSIGNED_SHORT;
+          if (idx) {
+            index = gl.createBuffer();
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index);
+            const wide = idx.some((value) => value > 65535);
+            kind = wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, wide ? new Uint32Array(idx) : new Uint16Array(idx), gl.STATIC_DRAW);
+            count = idx.length;
+          }
+          return { position, color, index, count, kind };
+        }
+
+        const mesh = positions.length >= 9 ? bufferGeometry(positions, colors, indices) : null;
+        const grid = gridPos.length >= 6 ? bufferGeometry(gridPos, gridCol, null) : null;
+
+        function fitCanvas() {
+          const width = Math.max(1, window.innerWidth);
+          const height = Math.max(1, window.innerHeight);
+          if (preview.width !== width || preview.height !== height) {
+            preview.width = width;
+            preview.height = height;
+          }
+        }
+
+        function camera() {
+          const aspect = preview.width / Math.max(1, preview.height);
+          if (top) {
+            const eye = [look[0], look[1], groundZ + 80];
+            const view = lookAt(eye, [look[0], look[1], groundZ], [0, 1, 0]);
+            const halfW = span * 0.5;
+            const halfH = halfW * (preview.height / Math.max(1, preview.width));
+            const proj = ortho(-halfW, halfW, -halfH, halfH, NEAR, 400);
+            return { view, mvp: multiply(proj, view) };
+          }
+          const view = lookAt(cam, look, [0, 0, 1]);
+          const proj = perspective(fov * Math.PI / 180, aspect, NEAR, 4000);
+          return { view, mvp: multiply(proj, view) };
+        }
+
+        function bind(prog, buf) {
+          const mvpLoc = gl.getUniformLocation(prog, "uMvp");
+          const viewLoc = gl.getUniformLocation(prog, "uView");
+          gl.useProgram(prog);
+          gl.uniformMatrix4fv(mvpLoc, false, camMats.mvp);
+          gl.uniformMatrix4fv(viewLoc, false, camMats.view);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf.position);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf.color);
+          gl.enableVertexAttribArray(1);
+          gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+        }
+
+        let camMats = null;
+        function draw() {
+          fitCanvas();
+          camMats = camera();
+          gl.viewport(0, 0, preview.width, preview.height);
+          gl.clearColor(0.62, 0.71, 0.78, 1);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.enable(gl.DEPTH_TEST);
+          gl.disable(gl.CULL_FACE);
+          if (mesh) {
+            bind(shaded, mesh);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.index);
+            gl.drawElements(gl.TRIANGLES, mesh.count, mesh.kind, 0);
+          }
+          if (grid) {
+            gl.disable(gl.DEPTH_TEST);
+            bind(lined, grid);
+            gl.drawArrays(gl.LINES, 0, grid.count);
+          }
+        }
+
+        draw();
+        requestAnimationFrame(() => {
+          try { draw(); } catch (error) { window.previewError = error.message; }
+          window.previewGroundZ = groundZ;
+          window.previewView = top ? "top" : "street";
+          window.previewMark = window.previewView;
+          window.ready = true;
+        });
+      }
+
+      run().catch((error) => {
+        window.previewError = error.message;
+        window.previewMark = (params.get("view") || "street").toLowerCase();
+        window.ready = true;
+      });
+    }());
+  </script>
+</body>
+</html>

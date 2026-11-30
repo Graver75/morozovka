@@ -1,0 +1,5 @@
+slot	file	model	name	txd	size_m	why
+lamp-a	lamp-a.png	3785	bulkheadlight	bulkheadlight.txd	0.21x0.36x0.60	Классический bulkhead: корпус + призматическое стекло в одной текстуре. Малый (~0.2×0.4×0.6 м). Идеален под козырёк.
+lamp-b	lamp-b.png	957	CJ_LIGHT_FIT_EXT	light_fit_ext.txd	0.70x0.70x1.13	Наружный fitting CJ (propext). Компактный подвесной/потолочный (~0.7×0.7×1.1 м). Стекло — volumetric glow.
+lamp-c	lamp-c.png	2707	CJ_LIGHT_FIT	shopping.txd	0.38x0.38x0.61	Меньший twin к 957 (~0.4×0.4×0.6 м). IDE Shopping (interior), форма — тот же потолочный fitting.
+lamp-d	lamp-d.png	938	CJ_DF_LIGHT	cj_dfext.txd	2.03x0.43x0.31	Наружный DF light (CJ_DFext). Линейный корпус ~2×0.4×0.3 м — больше планка/прожектор, чем точка у двери. 1731/bollard отсеяны.

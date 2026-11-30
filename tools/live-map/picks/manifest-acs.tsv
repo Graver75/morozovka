@@ -1,0 +1,5 @@
+slot	file	model	name	txd	size_m	why
+ac-a	ac-a.png	1617	nt_aircon1_01	alleyprop.txd	1.12x2.09x3.02	Классический настенный блок из аллей SF. Компактный корпус с решёткой — как на хрущёвках.
+ac-b	ac-b.png	919	AIRCON	airconext.txd	1.01x1.00x0.92	Наружный AIRCON (propext). Квадратный наружный блок с вентилятором.
+ac-c	ac-c.png	3804	sfxref_aircon11	sfxref.txd	0.51x1.86x1.32	SF xref: настенный кондиционер на фасадах зданий. Часто ставят на панельные дома.
+ac-d	ac-d.png	1623	nt_aircon3_01	alleyprop.txd	0.45x1.40x2.28	Другой аллейный блок (тип 3). Чуть иная решётка/корпус, тот же масштаб.

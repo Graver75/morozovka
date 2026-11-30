@@ -1,0 +1,1737 @@
+{
+  "44168266": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "44168274": {
+    "surface": "asphalt"
+  },
+  "44168282": {
+    "surface": "asphalt"
+  },
+  "44168356": {
+    "surface": "asphalt"
+  },
+  "44951174": {
+    "surface": "asphalt"
+  },
+  "48891642": {
+    "width": "1.5",
+    "surface": "ground"
+  },
+  "48891643": {
+    "surface": "ground"
+  },
+  "48891645": {
+    "surface": "sand"
+  },
+  "48891646": {
+    "surface": "ground"
+  },
+  "48891647": {
+    "surface": "asphalt"
+  },
+  "48891648": {
+    "surface": "asphalt"
+  },
+  "48891649": {
+    "surface": "asphalt"
+  },
+  "48891651": {
+    "surface": "ground"
+  },
+  "64051380": {
+    "surface": "ground"
+  },
+  "64051461": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "64051530": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "66037127": {
+    "surface": "ground"
+  },
+  "73196580": {
+    "surface": "sand"
+  },
+  "107551897": {
+    "surface": "ground"
+  },
+  "122464729": {
+    "surface": "asphalt"
+  },
+  "137526793": {
+    "surface": "asphalt"
+  },
+  "146269554": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "146269555": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "151402720": {
+    "surface": "compacted"
+  },
+  "151402725": {
+    "surface": "compacted"
+  },
+  "152839443": {
+    "surface": "sand"
+  },
+  "152839445": {
+    "surface": "sand"
+  },
+  "152839450": {
+    "surface": "asphalt"
+  },
+  "152839472": {
+    "lanes": "1",
+    "surface": "gravel"
+  },
+  "160161947": {
+    "surface": "ground"
+  },
+  "160161948": {
+    "surface": "ground"
+  },
+  "160161951": {
+    "surface": "asphalt"
+  },
+  "160161955": {
+    "surface": "ground"
+  },
+  "160161957": {
+    "surface": "compacted"
+  },
+  "160161968": {
+    "surface": "ground"
+  },
+  "160378065": {
+    "surface": "ground"
+  },
+  "160378067": {
+    "surface": "ground"
+  },
+  "160378068": {
+    "surface": "ground"
+  },
+  "160378069": {
+    "surface": "ground"
+  },
+  "160378075": {
+    "surface": "ground"
+  },
+  "160378086": {
+    "surface": "ground"
+  },
+  "160378092": {
+    "surface": "ground"
+  },
+  "160378093": {
+    "surface": "ground"
+  },
+  "160378095": {
+    "surface": "ground"
+  },
+  "160378097": {
+    "surface": "ground"
+  },
+  "160378099": {
+    "surface": "ground"
+  },
+  "160378101": {
+    "surface": "ground"
+  },
+  "161295248": {
+    "surface": "ground"
+  },
+  "161295250": {
+    "surface": "ground"
+  },
+  "161295251": {
+    "surface": "ground"
+  },
+  "161295252": {
+    "surface": "ground"
+  },
+  "161295253": {
+    "surface": "sand"
+  },
+  "161295256": {
+    "surface": "sand"
+  },
+  "161295258": {
+    "surface": "sand"
+  },
+  "161295260": {
+    "surface": "sand"
+  },
+  "161295261": {
+    "surface": "ground"
+  },
+  "161295262": {
+    "surface": "paved"
+  },
+  "161542484": {
+    "surface": "sand"
+  },
+  "161542490": {
+    "surface": "sand"
+  },
+  "161542492": {
+    "surface": "ground"
+  },
+  "169565513": {
+    "surface": "asphalt"
+  },
+  "169565538": {
+    "surface": "asphalt"
+  },
+  "177200734": {
+    "surface": "asphalt"
+  },
+  "199421732": {
+    "lanes": "1",
+    "surface": "asphalt"
+  },
+  "229091753": {
+    "surface": "asphalt"
+  },
+  "230457366": {
+    "surface": "paving_stones"
+  },
+  "230457367": {
+    "surface": "asphalt"
+  },
+  "230457373": {
+    "surface": "asphalt"
+  },
+  "230457376": {
+    "surface": "asphalt"
+  },
+  "230457377": {
+    "surface": "asphalt"
+  },
+  "230457378": {
+    "surface": "paving_stones"
+  },
+  "230457382": {
+    "surface": "asphalt"
+  },
+  "230457383": {
+    "surface": "asphalt"
+  },
+  "230457384": {
+    "surface": "asphalt"
+  },
+  "230457385": {
+    "surface": "asphalt"
+  },
+  "230457388": {
+    "surface": "asphalt"
+  },
+  "230457390": {
+    "surface": "asphalt"
+  },
+  "230457392": {
+    "surface": "asphalt"
+  },
+  "230457396": {
+    "surface": "ground"
+  },
+  "230457399": {
+    "surface": "asphalt"
+  },
+  "230457400": {
+    "surface": "asphalt"
+  },
+  "230457409": {
+    "surface": "asphalt"
+  },
+  "230457410": {
+    "surface": "paving_stones"
+  },
+  "230457414": {
+    "surface": "concrete:plates"
+  },
+  "230457416": {
+    "surface": "asphalt"
+  },
+  "230457419": {
+    "surface": "asphalt"
+  },
+  "230457421": {
+    "surface": "asphalt"
+  },
+  "230457422": {
+    "surface": "ground"
+  },
+  "230457425": {
+    "surface": "asphalt"
+  },
+  "230457427": {
+    "surface": "asphalt"
+  },
+  "230457428": {
+    "surface": "asphalt"
+  },
+  "230457429": {
+    "surface": "paving_stones"
+  },
+  "230457430": {
+    "surface": "paving_stones"
+  },
+  "230457434": {
+    "surface": "asphalt"
+  },
+  "230457436": {
+    "surface": "asphalt"
+  },
+  "230457437": {
+    "surface": "asphalt"
+  },
+  "230457441": {
+    "surface": "ground"
+  },
+  "230457442": {
+    "surface": "asphalt"
+  },
+  "230457560": {
+    "surface": "asphalt"
+  },
+  "242880862": {
+    "surface": "dirt"
+  },
+  "265382814": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "265382816": {
+    "surface": "asphalt"
+  },
+  "265382817": {
+    "surface": "asphalt"
+  },
+  "287542142": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "319331117": {
+    "surface": "asphalt"
+  },
+  "319331118": {
+    "surface": "asphalt"
+  },
+  "320377943": {
+    "surface": "gravel"
+  },
+  "320468006": {
+    "surface": "ground"
+  },
+  "320469000": {
+    "surface": "sand"
+  },
+  "321636146": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "331343832": {
+    "surface": "asphalt"
+  },
+  "360139924": {
+    "surface": "ground"
+  },
+  "360139925": {
+    "width": "1"
+  },
+  "360141047": {
+    "width": "2.5",
+    "surface": "ground"
+  },
+  "360141048": {
+    "width": "2.5",
+    "surface": "ground"
+  },
+  "360141049": {
+    "width": "2.5",
+    "surface": "ground"
+  },
+  "391333919": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "398378299": {
+    "surface": "asphalt"
+  },
+  "404945618": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "404945624": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "404945625": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "404945627": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "422021082": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "422021084": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "422021088": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "422021089": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "422021093": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "538518004": {
+    "surface": "ground"
+  },
+  "538518005": {
+    "surface": "asphalt"
+  },
+  "578908553": {
+    "surface": "asphalt"
+  },
+  "578908555": {
+    "surface": "asphalt"
+  },
+  "596122343": {
+    "surface": "ground"
+  },
+  "605821163": {
+    "lanes": "1",
+    "surface": "asphalt"
+  },
+  "651652071": {
+    "surface": "asphalt"
+  },
+  "668121718": {
+    "surface": "ground"
+  },
+  "699101074": {
+    "surface": "asphalt"
+  },
+  "699101076": {
+    "surface": "asphalt"
+  },
+  "699101077": {
+    "surface": "asphalt"
+  },
+  "699101078": {
+    "surface": "asphalt"
+  },
+  "699101079": {
+    "surface": "asphalt"
+  },
+  "699101080": {
+    "surface": "asphalt"
+  },
+  "699101081": {
+    "surface": "asphalt"
+  },
+  "699101082": {
+    "surface": "asphalt"
+  },
+  "699101083": {
+    "surface": "asphalt"
+  },
+  "699101084": {
+    "surface": "asphalt"
+  },
+  "826518612": {
+    "surface": "asphalt"
+  },
+  "996528114": {
+    "surface": "asphalt"
+  },
+  "1111850306": {
+    "surface": "paving_stones"
+  },
+  "1165108576": {
+    "surface": "asphalt"
+  },
+  "1178370119": {
+    "surface": "ground"
+  },
+  "1178370120": {
+    "surface": "asphalt"
+  },
+  "1178370122": {
+    "surface": "asphalt"
+  },
+  "1178370123": {
+    "surface": "ground"
+  },
+  "1178370126": {
+    "surface": "asphalt"
+  },
+  "1178370127": {
+    "surface": "concrete"
+  },
+  "1178370128": {
+    "surface": "asphalt"
+  },
+  "1178370129": {
+    "surface": "asphalt"
+  },
+  "1178370131": {
+    "surface": "asphalt"
+  },
+  "1178370132": {
+    "surface": "asphalt"
+  },
+  "1178370133": {
+    "surface": "asphalt"
+  },
+  "1178370134": {
+    "surface": "asphalt"
+  },
+  "1178370138": {
+    "surface": "asphalt"
+  },
+  "1178370139": {
+    "surface": "paving_stones"
+  },
+  "1178370140": {
+    "surface": "ground"
+  },
+  "1178370141": {
+    "surface": "ground"
+  },
+  "1178370142": {
+    "surface": "asphalt"
+  },
+  "1178370143": {
+    "surface": "asphalt"
+  },
+  "1178370144": {
+    "surface": "asphalt"
+  },
+  "1178370151": {
+    "surface": "asphalt"
+  },
+  "1178370152": {
+    "surface": "asphalt"
+  },
+  "1178370153": {
+    "surface": "asphalt"
+  },
+  "1178370154": {
+    "surface": "asphalt"
+  },
+  "1178370155": {
+    "surface": "asphalt"
+  },
+  "1178370164": {
+    "surface": "concrete"
+  },
+  "1178370165": {
+    "surface": "asphalt"
+  },
+  "1178370166": {
+    "surface": "asphalt"
+  },
+  "1178370172": {
+    "surface": "paving_stones"
+  },
+  "1178370182": {
+    "width": "1.5 m",
+    "surface": "asphalt"
+  },
+  "1178370190": {
+    "surface": "asphalt"
+  },
+  "1178803109": {
+    "surface": "paving_stones"
+  },
+  "1178803110": {
+    "surface": "paving_stones"
+  },
+  "1178803111": {
+    "surface": "paving_stones"
+  },
+  "1178803117": {
+    "surface": "asphalt"
+  },
+  "1178803118": {
+    "surface": "paving_stones"
+  },
+  "1178803120": {
+    "surface": "paving_stones"
+  },
+  "1178803125": {
+    "surface": "paving_stones"
+  },
+  "1178803127": {
+    "surface": "compacted"
+  },
+  "1178803128": {
+    "surface": "paving_stones"
+  },
+  "1178803129": {
+    "surface": "paving_stones"
+  },
+  "1178803130": {
+    "surface": "paving_stones"
+  },
+  "1178803131": {
+    "surface": "paving_stones"
+  },
+  "1178803133": {
+    "surface": "asphalt"
+  },
+  "1178803134": {
+    "surface": "paving_stones"
+  },
+  "1178803135": {
+    "surface": "paving_stones"
+  },
+  "1178803136": {
+    "surface": "paving_stones"
+  },
+  "1178803137": {
+    "surface": "paving_stones"
+  },
+  "1178803138": {
+    "surface": "paving_stones"
+  },
+  "1178803139": {
+    "surface": "paving_stones"
+  },
+  "1178803140": {
+    "surface": "ground"
+  },
+  "1178803141": {
+    "surface": "asphalt"
+  },
+  "1178803142": {
+    "surface": "ground"
+  },
+  "1178803143": {
+    "surface": "paving_stones"
+  },
+  "1178803144": {
+    "surface": "paving_stones"
+  },
+  "1178803145": {
+    "surface": "paving_stones"
+  },
+  "1178803146": {
+    "surface": "asphalt"
+  },
+  "1178803147": {
+    "surface": "asphalt"
+  },
+  "1178803148": {
+    "surface": "ground"
+  },
+  "1178803149": {
+    "surface": "concrete:plates"
+  },
+  "1178803150": {
+    "surface": "asphalt"
+  },
+  "1178803151": {
+    "surface": "ground"
+  },
+  "1178803152": {
+    "surface": "asphalt"
+  },
+  "1178803153": {
+    "surface": "asphalt"
+  },
+  "1178803154": {
+    "surface": "unpaved"
+  },
+  "1178803155": {
+    "surface": "asphalt"
+  },
+  "1178803156": {
+    "surface": "asphalt"
+  },
+  "1178803157": {
+    "surface": "asphalt"
+  },
+  "1178803158": {
+    "surface": "ground"
+  },
+  "1178803159": {
+    "surface": "unpaved"
+  },
+  "1178803160": {
+    "surface": "paving_stones"
+  },
+  "1178803161": {
+    "surface": "unpaved"
+  },
+  "1178803175": {
+    "surface": "asphalt"
+  },
+  "1178803176": {
+    "surface": "asphalt"
+  },
+  "1178803177": {
+    "surface": "asphalt"
+  },
+  "1178803183": {
+    "surface": "compacted"
+  },
+  "1178803188": {
+    "surface": "ground"
+  },
+  "1178803189": {
+    "surface": "asphalt"
+  },
+  "1178803190": {
+    "surface": "compacted"
+  },
+  "1178803192": {
+    "surface": "compacted"
+  },
+  "1178803193": {
+    "surface": "compacted"
+  },
+  "1178803194": {
+    "surface": "compacted"
+  },
+  "1178803195": {
+    "surface": "compacted"
+  },
+  "1178803196": {
+    "surface": "compacted"
+  },
+  "1178803197": {
+    "surface": "compacted"
+  },
+  "1178803202": {
+    "surface": "compacted"
+  },
+  "1178803203": {
+    "surface": "compacted"
+  },
+  "1178803208": {
+    "surface": "paving_stones"
+  },
+  "1178803209": {
+    "surface": "asphalt"
+  },
+  "1178803210": {
+    "surface": "asphalt"
+  },
+  "1178803212": {
+    "surface": "asphalt"
+  },
+  "1178803213": {
+    "surface": "asphalt"
+  },
+  "1178803214": {
+    "surface": "asphalt"
+  },
+  "1178803215": {
+    "surface": "compacted"
+  },
+  "1178803216": {
+    "surface": "asphalt"
+  },
+  "1178803217": {
+    "surface": "compacted"
+  },
+  "1178803218": {
+    "surface": "asphalt"
+  },
+  "1178803219": {
+    "surface": "asphalt"
+  },
+  "1178803220": {
+    "surface": "asphalt"
+  },
+  "1178803222": {
+    "surface": "compacted"
+  },
+  "1178803225": {
+    "surface": "asphalt"
+  },
+  "1180195774": {
+    "surface": "ground"
+  },
+  "1180195775": {
+    "surface": "asphalt"
+  },
+  "1180195776": {
+    "surface": "ground"
+  },
+  "1180195777": {
+    "surface": "ground"
+  },
+  "1180195778": {
+    "surface": "unpaved"
+  },
+  "1180195779": {
+    "surface": "unpaved"
+  },
+  "1180195780": {
+    "surface": "ground"
+  },
+  "1180195781": {
+    "surface": "ground"
+  },
+  "1180195782": {
+    "surface": "paving_stones"
+  },
+  "1180195783": {
+    "surface": "paving_stones"
+  },
+  "1180195784": {
+    "surface": "paving_stones"
+  },
+  "1180195785": {
+    "surface": "paving_stones"
+  },
+  "1180195787": {
+    "surface": "concrete"
+  },
+  "1180195788": {
+    "surface": "asphalt"
+  },
+  "1180195791": {
+    "surface": "unpaved"
+  },
+  "1180195792": {
+    "surface": "asphalt"
+  },
+  "1180195793": {
+    "surface": "asphalt"
+  },
+  "1180195794": {
+    "surface": "asphalt"
+  },
+  "1180195796": {
+    "surface": "asphalt"
+  },
+  "1180195797": {
+    "surface": "paving_stones"
+  },
+  "1180195799": {
+    "surface": "paving_stones"
+  },
+  "1180195800": {
+    "surface": "asphalt"
+  },
+  "1180195801": {
+    "surface": "asphalt"
+  },
+  "1180195802": {
+    "surface": "paving_stones"
+  },
+  "1180195809": {
+    "surface": "grass_paver"
+  },
+  "1180195812": {
+    "surface": "paving_stones"
+  },
+  "1180195813": {
+    "surface": "paving_stones"
+  },
+  "1180195814": {
+    "surface": "paving_stones"
+  },
+  "1180195815": {
+    "surface": "paving_stones"
+  },
+  "1180195816": {
+    "surface": "paving_stones"
+  },
+  "1180195820": {
+    "surface": "grass_paver"
+  },
+  "1180195821": {
+    "surface": "asphalt"
+  },
+  "1180195833": {
+    "surface": "paving_stones"
+  },
+  "1180195839": {
+    "surface": "asphalt"
+  },
+  "1180195840": {
+    "surface": "paving_stones"
+  },
+  "1180195841": {
+    "surface": "asphalt"
+  },
+  "1180195842": {
+    "surface": "paving_stones"
+  },
+  "1180195843": {
+    "surface": "paving_stones"
+  },
+  "1180195844": {
+    "surface": "paving_stones"
+  },
+  "1180195845": {
+    "surface": "paving_stones"
+  },
+  "1180195848": {
+    "surface": "asphalt"
+  },
+  "1180195849": {
+    "surface": "paving_stones"
+  },
+  "1180195850": {
+    "surface": "concrete:plates"
+  },
+  "1180195854": {
+    "surface": "paving_stones"
+  },
+  "1180195858": {
+    "surface": "ground"
+  },
+  "1180195860": {
+    "surface": "unpaved"
+  },
+  "1180195864": {
+    "surface": "asphalt"
+  },
+  "1180195865": {
+    "surface": "ground"
+  },
+  "1180195866": {
+    "surface": "ground"
+  },
+  "1180195867": {
+    "surface": "asphalt"
+  },
+  "1180195868": {
+    "surface": "asphalt"
+  },
+  "1180195869": {
+    "surface": "asphalt"
+  },
+  "1180195870": {
+    "surface": "asphalt"
+  },
+  "1180195872": {
+    "surface": "asphalt"
+  },
+  "1180195873": {
+    "surface": "ground"
+  },
+  "1180195874": {
+    "surface": "unpaved"
+  },
+  "1180195875": {
+    "surface": "ground"
+  },
+  "1180195876": {
+    "surface": "asphalt"
+  },
+  "1180195877": {
+    "surface": "asphalt"
+  },
+  "1183739513": {
+    "surface": "paving_stones"
+  },
+  "1183739519": {
+    "surface": "asphalt"
+  },
+  "1183739520": {
+    "surface": "asphalt"
+  },
+  "1183739534": {
+    "surface": "paving_stones"
+  },
+  "1183739535": {
+    "surface": "paving_stones"
+  },
+  "1183739536": {
+    "surface": "paving_stones"
+  },
+  "1183739537": {
+    "surface": "paving_stones"
+  },
+  "1183739538": {
+    "surface": "paving_stones"
+  },
+  "1183739539": {
+    "surface": "paving_stones"
+  },
+  "1183739540": {
+    "surface": "paving_stones"
+  },
+  "1183739541": {
+    "surface": "paving_stones"
+  },
+  "1183739542": {
+    "surface": "paving_stones"
+  },
+  "1183739543": {
+    "surface": "paving_stones"
+  },
+  "1183739544": {
+    "surface": "asphalt"
+  },
+  "1183739546": {
+    "surface": "asphalt"
+  },
+  "1183739547": {
+    "surface": "paving_stones"
+  },
+  "1183739548": {
+    "surface": "paving_stones"
+  },
+  "1183739549": {
+    "surface": "asphalt"
+  },
+  "1183739550": {
+    "surface": "asphalt"
+  },
+  "1183739553": {
+    "surface": "compacted"
+  },
+  "1183739555": {
+    "surface": "asphalt"
+  },
+  "1183739557": {
+    "surface": "asphalt"
+  },
+  "1183739558": {
+    "surface": "asphalt"
+  },
+  "1183739560": {
+    "surface": "asphalt"
+  },
+  "1183739561": {
+    "surface": "asphalt"
+  },
+  "1183739563": {
+    "surface": "asphalt"
+  },
+  "1183739582": {
+    "surface": "paving_stones"
+  },
+  "1183739583": {
+    "surface": "paving_stones"
+  },
+  "1183739584": {
+    "surface": "paving_stones"
+  },
+  "1183739586": {
+    "surface": "ground"
+  },
+  "1183739587": {
+    "surface": "paving_stones"
+  },
+  "1183739588": {
+    "surface": "compacted"
+  },
+  "1183739589": {
+    "surface": "compacted"
+  },
+  "1183739590": {
+    "surface": "compacted"
+  },
+  "1183739591": {
+    "surface": "compacted"
+  },
+  "1183739592": {
+    "surface": "ground"
+  },
+  "1183739593": {
+    "surface": "paving_stones"
+  },
+  "1183739595": {
+    "surface": "compacted"
+  },
+  "1183739596": {
+    "surface": "compacted"
+  },
+  "1183739598": {
+    "surface": "compacted"
+  },
+  "1183739599": {
+    "surface": "compacted"
+  },
+  "1183739600": {
+    "surface": "compacted"
+  },
+  "1183739601": {
+    "surface": "paving_stones"
+  },
+  "1183739604": {
+    "surface": "paving_stones"
+  },
+  "1183739605": {
+    "surface": "paving_stones"
+  },
+  "1183739606": {
+    "surface": "asphalt"
+  },
+  "1183739607": {
+    "surface": "asphalt"
+  },
+  "1183739609": {
+    "surface": "asphalt"
+  },
+  "1183739611": {
+    "surface": "asphalt"
+  },
+  "1183739614": {
+    "surface": "asphalt"
+  },
+  "1183739615": {
+    "surface": "asphalt"
+  },
+  "1183739618": {
+    "surface": "paving_stones"
+  },
+  "1183739619": {
+    "surface": "concrete"
+  },
+  "1183739620": {
+    "surface": "asphalt"
+  },
+  "1183739621": {
+    "surface": "paving_stones"
+  },
+  "1183739635": {
+    "surface": "ground"
+  },
+  "1183739637": {
+    "surface": "concrete:plates"
+  },
+  "1183739639": {
+    "surface": "paving_stones"
+  },
+  "1183739641": {
+    "surface": "ground"
+  },
+  "1183739643": {
+    "surface": "paving_stones"
+  },
+  "1183739644": {
+    "surface": "asphalt"
+  },
+  "1183739645": {
+    "surface": "unpaved"
+  },
+  "1183739647": {
+    "surface": "asphalt"
+  },
+  "1183739650": {
+    "surface": "asphalt"
+  },
+  "1183739651": {
+    "surface": "concrete"
+  },
+  "1183739652": {
+    "surface": "ground"
+  },
+  "1183739653": {
+    "surface": "asphalt"
+  },
+  "1183739655": {
+    "surface": "ground"
+  },
+  "1183739656": {
+    "surface": "ground"
+  },
+  "1183739659": {
+    "surface": "asphalt"
+  },
+  "1183739660": {
+    "surface": "ground"
+  },
+  "1183739662": {
+    "surface": "unpaved"
+  },
+  "1183739663": {
+    "surface": "asphalt"
+  },
+  "1183739664": {
+    "surface": "unpaved"
+  },
+  "1183739665": {
+    "surface": "unpaved"
+  },
+  "1183739666": {
+    "surface": "asphalt"
+  },
+  "1183739677": {
+    "surface": "paving_stones"
+  },
+  "1183739678": {
+    "surface": "paving_stones"
+  },
+  "1183739679": {
+    "surface": "paving_stones"
+  },
+  "1183739680": {
+    "surface": "paving_stones"
+  },
+  "1183739681": {
+    "surface": "paving_stones"
+  },
+  "1183739682": {
+    "surface": "paving_stones"
+  },
+  "1183739684": {
+    "surface": "paving_stones"
+  },
+  "1183739685": {
+    "surface": "asphalt"
+  },
+  "1183739687": {
+    "surface": "asphalt"
+  },
+  "1183739689": {
+    "surface": "ground"
+  },
+  "1183739694": {
+    "surface": "concrete"
+  },
+  "1183739695": {
+    "surface": "asphalt"
+  },
+  "1183739697": {
+    "surface": "paving_stones"
+  },
+  "1184485491": {
+    "surface": "concrete:plates"
+  },
+  "1184485492": {
+    "surface": "ground"
+  },
+  "1184485493": {
+    "surface": "ground"
+  },
+  "1184485496": {
+    "surface": "compacted"
+  },
+  "1184485497": {
+    "surface": "asphalt"
+  },
+  "1184485498": {
+    "surface": "asphalt"
+  },
+  "1184485500": {
+    "surface": "compacted"
+  },
+  "1184485501": {
+    "surface": "ground"
+  },
+  "1184485502": {
+    "surface": "asphalt"
+  },
+  "1184485503": {
+    "surface": "asphalt"
+  },
+  "1184485504": {
+    "surface": "paving_stones"
+  },
+  "1184485505": {
+    "surface": "paving_stones"
+  },
+  "1184485506": {
+    "surface": "paving_stones"
+  },
+  "1184485507": {
+    "surface": "ground"
+  },
+  "1184485509": {
+    "surface": "asphalt"
+  },
+  "1184485510": {
+    "surface": "ground"
+  },
+  "1184485511": {
+    "surface": "ground"
+  },
+  "1184485512": {
+    "surface": "asphalt"
+  },
+  "1184485514": {
+    "surface": "unpaved"
+  },
+  "1184485516": {
+    "surface": "concrete"
+  },
+  "1184485517": {
+    "surface": "asphalt"
+  },
+  "1184485519": {
+    "surface": "asphalt"
+  },
+  "1184485521": {
+    "surface": "concrete"
+  },
+  "1185064563": {
+    "surface": "unpaved"
+  },
+  "1185064564": {
+    "surface": "asphalt"
+  },
+  "1185064565": {
+    "surface": "unpaved"
+  },
+  "1185064566": {
+    "surface": "unpaved"
+  },
+  "1185064567": {
+    "surface": "asphalt"
+  },
+  "1185064568": {
+    "surface": "ground"
+  },
+  "1185064569": {
+    "surface": "concrete"
+  },
+  "1185064570": {
+    "surface": "ground"
+  },
+  "1185064571": {
+    "surface": "ground"
+  },
+  "1185064573": {
+    "surface": "asphalt"
+  },
+  "1185064574": {
+    "surface": "asphalt"
+  },
+  "1185064575": {
+    "surface": "asphalt"
+  },
+  "1185064576": {
+    "surface": "asphalt"
+  },
+  "1185064577": {
+    "surface": "ground"
+  },
+  "1185064578": {
+    "surface": "ground"
+  },
+  "1185064579": {
+    "surface": "ground"
+  },
+  "1185064581": {
+    "surface": "asphalt"
+  },
+  "1185064582": {
+    "surface": "ground"
+  },
+  "1185064583": {
+    "surface": "paving_stones"
+  },
+  "1185064584": {
+    "surface": "ground"
+  },
+  "1185064585": {
+    "surface": "asphalt"
+  },
+  "1185064589": {
+    "surface": "tartan"
+  },
+  "1185064590": {
+    "surface": "asphalt"
+  },
+  "1185064592": {
+    "surface": "asphalt"
+  },
+  "1185064593": {
+    "surface": "asphalt"
+  },
+  "1185064595": {
+    "surface": "asphalt"
+  },
+  "1185064596": {
+    "surface": "asphalt"
+  },
+  "1185064597": {
+    "surface": "asphalt"
+  },
+  "1185064598": {
+    "surface": "asphalt"
+  },
+  "1185064599": {
+    "surface": "asphalt"
+  },
+  "1185064600": {
+    "surface": "asphalt"
+  },
+  "1185064601": {
+    "surface": "asphalt"
+  },
+  "1185064604": {
+    "surface": "asphalt"
+  },
+  "1185064605": {
+    "surface": "unpaved"
+  },
+  "1185064606": {
+    "surface": "ground"
+  },
+  "1185064607": {
+    "surface": "asphalt"
+  },
+  "1185064608": {
+    "surface": "asphalt"
+  },
+  "1185064609": {
+    "surface": "asphalt"
+  },
+  "1185064610": {
+    "surface": "unpaved"
+  },
+  "1185064611": {
+    "surface": "ground"
+  },
+  "1185064612": {
+    "surface": "ground"
+  },
+  "1195629568": {
+    "surface": "asphalt"
+  },
+  "1195629569": {
+    "surface": "asphalt"
+  },
+  "1195629570": {
+    "surface": "asphalt"
+  },
+  "1204025142": {
+    "surface": "asphalt"
+  },
+  "1206845283": {
+    "surface": "ground"
+  },
+  "1218609682": {
+    "surface": "asphalt"
+  },
+  "1218609683": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "1218609684": {
+    "surface": "asphalt"
+  },
+  "1229282660": {
+    "surface": "asphalt"
+  },
+  "1240586056": {
+    "surface": "ground"
+  },
+  "1248812999": {
+    "surface": "asphalt"
+  },
+  "1261656322": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "1261656323": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "1281810911": {
+    "surface": "asphalt"
+  },
+  "1282492925": {
+    "surface": "unpaved"
+  },
+  "1282595377": {
+    "width": "1",
+    "surface": "concrete"
+  },
+  "1282595402": {
+    "surface": "sand"
+  },
+  "1296110011": {
+    "surface": "paving_stones"
+  },
+  "1296579858": {
+    "surface": "asphalt"
+  },
+  "1296579861": {
+    "surface": "paving_stones"
+  },
+  "1355211668": {
+    "surface": "paving_stones"
+  },
+  "1355211669": {
+    "surface": "paving_stones"
+  },
+  "1355211672": {
+    "surface": "paving_stones"
+  },
+  "1355211673": {
+    "surface": "paving_stones"
+  },
+  "1355211674": {
+    "surface": "paving_stones"
+  },
+  "1355211676": {
+    "surface": "tartan"
+  },
+  "1355211677": {
+    "surface": "paving_stones"
+  },
+  "1355211681": {
+    "surface": "paving_stones"
+  },
+  "1355211682": {
+    "surface": "paving_stones"
+  },
+  "1355211683": {
+    "surface": "paving_stones"
+  },
+  "1355211684": {
+    "surface": "paving_stones"
+  },
+  "1355211686": {
+    "surface": "asphalt"
+  },
+  "1355211688": {
+    "surface": "asphalt"
+  },
+  "1356194146": {
+    "surface": "asphalt"
+  },
+  "1356269703": {
+    "surface": "compacted"
+  },
+  "1383247801": {
+    "surface": "paving_stones"
+  },
+  "1387329886": {
+    "surface": "sand"
+  },
+  "1389589627": {
+    "surface": "paving_stones"
+  },
+  "1389589628": {
+    "surface": "paving_stones"
+  },
+  "1389589630": {
+    "surface": "asphalt"
+  },
+  "1389589631": {
+    "surface": "asphalt"
+  },
+  "1389589632": {
+    "surface": "asphalt"
+  },
+  "1389589633": {
+    "surface": "asphalt"
+  },
+  "1389589634": {
+    "surface": "asphalt"
+  },
+  "1389589635": {
+    "surface": "unpaved"
+  },
+  "1389589636": {
+    "surface": "u\\"
+  },
+  "1389589637": {
+    "surface": "asphalt"
+  },
+  "1389589638": {
+    "surface": "asphalt"
+  },
+  "1389589639": {
+    "surface": "paving_stones"
+  },
+  "1389589640": {
+    "surface": "asphalt"
+  },
+  "1389589641": {
+    "surface": "asphalt"
+  },
+  "1389589642": {
+    "surface": "asphalt"
+  },
+  "1389589643": {
+    "surface": "asphalt"
+  },
+  "1389589644": {
+    "surface": "paving_stones"
+  },
+  "1389589645": {
+    "surface": "asphalt"
+  },
+  "1389589646": {
+    "surface": "asphalt"
+  },
+  "1389589647": {
+    "surface": "compacted"
+  },
+  "1389589648": {
+    "surface": "ground"
+  },
+  "1389589649": {
+    "surface": "gravel"
+  },
+  "1389589650": {
+    "surface": "ground"
+  },
+  "1389589651": {
+    "surface": "asphalt"
+  },
+  "1389589652": {
+    "surface": "asphalt"
+  },
+  "1389589653": {
+    "surface": "asphalt"
+  },
+  "1389589654": {
+    "surface": "asphalt"
+  },
+  "1389589655": {
+    "surface": "asphalt"
+  },
+  "1389589656": {
+    "surface": "asphalt"
+  },
+  "1389589657": {
+    "surface": "paving_stones"
+  },
+  "1389589658": {
+    "surface": "paving_stones"
+  },
+  "1389589659": {
+    "surface": "paving_stones"
+  },
+  "1389589660": {
+    "surface": "paving_stones"
+  },
+  "1389589676": {
+    "surface": "asphalt"
+  },
+  "1389589677": {
+    "surface": "asphalt"
+  },
+  "1389589679": {
+    "surface": "paving_stones"
+  },
+  "1389589680": {
+    "surface": "asphalt"
+  },
+  "1389589684": {
+    "surface": "asphalt"
+  },
+  "1389589685": {
+    "surface": "asphalt"
+  },
+  "1389589687": {
+    "surface": "asphalt"
+  },
+  "1389589688": {
+    "surface": "asphalt"
+  },
+  "1389589689": {
+    "surface": "asphalt"
+  },
+  "1389589690": {
+    "surface": "asphalt"
+  },
+  "1389589691": {
+    "surface": "asphalt"
+  },
+  "1389589692": {
+    "surface": "asphalt"
+  },
+  "1389589693": {
+    "surface": "asphalt"
+  },
+  "1389589694": {
+    "surface": "asphalt"
+  },
+  "1389589695": {
+    "surface": "ground"
+  },
+  "1389589696": {
+    "surface": "asphalt"
+  },
+  "1389589697": {
+    "surface": "asphalt"
+  },
+  "1389589698": {
+    "surface": "asphalt"
+  },
+  "1389589699": {
+    "surface": "asphalt"
+  },
+  "1389589700": {
+    "surface": "asphalt"
+  },
+  "1389589701": {
+    "surface": "asphalt"
+  },
+  "1389589702": {
+    "surface": "asphalt"
+  },
+  "1389589703": {
+    "surface": "asphalt"
+  },
+  "1389589704": {
+    "surface": "unpaved"
+  },
+  "1389589705": {
+    "surface": "unpaved"
+  },
+  "1389589706": {
+    "surface": "unpaved"
+  },
+  "1389589708": {
+    "surface": "compacted"
+  },
+  "1389589711": {
+    "surface": "asphalt"
+  },
+  "1389589715": {
+    "surface": "asphalt"
+  },
+  "1389589720": {
+    "surface": "asphalt"
+  },
+  "1389589722": {
+    "surface": "ground"
+  },
+  "1389589990": {
+    "surface": "asphalt"
+  },
+  "1389589991": {
+    "surface": "unpaved"
+  },
+  "1435710736": {
+    "surface": "asphalt"
+  },
+  "1466103855": {
+    "lanes": "2",
+    "surface": "asphalt"
+  },
+  "1466103856": {
+    "surface": "asphalt"
+  },
+  "1466103857": {
+    "surface": "asphalt"
+  }
+}

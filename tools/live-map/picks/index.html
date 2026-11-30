@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Превью текстур — picks</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: Segoe UI, Tahoma, sans-serif;
+      background: #1a1a1a;
+      color: #f0f0f0;
+    }
+    h1 { margin: 0 0 20px; font-size: 28px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      max-width: 1200px;
+    }
+    figure {
+      margin: 0;
+      padding: 16px;
+      background: #2a2a2a;
+      border-radius: 8px;
+    }
+    figure.approve-highlight {
+      background: #2f3a22;
+      border: 2px solid #8bc34a;
+      box-shadow: 0 0 0 1px #8bc34a44;
+    }
+    figure.approve-highlight figcaption {
+      color: #c5e1a5;
+    }
+    figcaption {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      background: #111;
+      border: 1px solid #444;
+    }
+  </style>
+</head>
+<body>
+  <h1>Превью текстур (approve)</h1>
+  <div class="grid">
+    <figure class="approve-highlight">
+      <figcaption>Дверь GTA (на апрув) — оригинал sw_cafedoor1 / door-2</figcaption>
+      <img src="approve-door-gta.png" alt="Дверь GTA на апрув">
+    </figure>
+    <figure>
+      <figcaption>Труба</figcaption>
+      <img src="approve-pipe.png" alt="Труба">
+    </figure>
+    <figure>
+      <figcaption>Дверь v2</figcaption>
+      <img src="approve-door-v2.png" alt="Дверь v2">
+    </figure>
+    <figure>
+      <figcaption>Окно1</figcaption>
+      <img src="approve-win1-crop.png" alt="Окно1">
+    </figure>
+    <figure>
+      <figcaption>Окно2 подъезд</figcaption>
+      <img src="approve-win2-stair.png" alt="Окно2 подъезд">
+    </figure>
+    <figure>
+      <figcaption>Окно2 тройное</figcaption>
+      <img src="approve-win2-triple.png" alt="Окно2 тройное">
+    </figure>
+  </div>
+</body>
+</html>

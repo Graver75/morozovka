@@ -1,0 +1,1 @@
+{"time":"2026-11-27T05:43:25.193+03:00","worker":"house","name":"Хесина 21","task":"house","title":"Дом","state":"done","target":{"type":"house","ids":["b0048"]},"progress":{"done":1,"total":1},"message":"Пять этажей, плоская крыша. Меш лежит на диске и открывается в панели модели.","detail":"models/buildings/b0048.dff"}

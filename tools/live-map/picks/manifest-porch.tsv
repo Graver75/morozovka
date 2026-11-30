@@ -1,0 +1,21 @@
+slot	file	source	size	avgRGB	why
+base-1	base-1.png	gta3.img/cunteroads5.txd/concreteblock_256	256x256	(156, 154, 148)	бетонные блоки с рельефом, светло-серые прямоугольники
+base-2	base-2.png	gta3.img/cw2_storesnstuff.txd/concpanel_la	128x128	(226, 223, 229)	светлая бетонная панель, почти белый серый
+base-3	base-3.png	gta3.img/civic01_lan.txd/ws_whitewall2_bottom	256x256	(166, 168, 166)	низ белой стены — типичный цоколь панелями
+base-4	base-4.png	gta3.img/airoads_las.txd/ws_carparkwall1	256x256	(152, 155, 159)	стенка паркинга: серые прямоугольные панели с швом
+stair-1	stair-1.png	gta3.img/parktunnel_sfs.txd/ws_concretenew_step	128x128	(149, 148, 141)	специально step/ступень: новый бетон с кромкой
+stair-2	stair-2.png	gta3.img/airportroads_sfse.txd/Heliconcrete	256x256	(148, 145, 150)	ровный светлый бетон площадки
+stair-3	stair-3.png	gta3.img/freeway_las.txd/concretegroundl1_256	256x256	(131, 128, 121)	бетонный пол/площадка, чуть темнее
+stair-4	stair-4.png	gta3.img/civic06_lan.txd/greyground256	128x128	(128, 123, 114)	серый грунт-бетон под ступени
+canopy-1	canopy-1.png	gta3.img/coastground.txd/fancy_slab128	128x128	(127, 122, 113)	плита с лёгким рисунком — тонкий козырёк
+canopy-2	canopy-2.png	gta3.img/lan2freeway.txd/concroadslab_256	128x128	(103, 100, 87)	дорожная бетонная плита, грубый рельеф
+canopy-3	canopy-3.png	gta3.img/airoads_las.txd/concretenewb256	128x128	(143, 142, 136)	новый бетон, однотонная плита
+canopy-4	canopy-4.png	gta3.img/hotelcanopy.txd/gnhotelcanopy03_64	64x64	(156, 164, 172)	сток-текстура hotel canopy (серый металл/бетон)
+stair-model-1	model:13450	IDE/sw_apartments/CE_apartStairs	id=13450		лестница у панельных квартир CE — готовые ступени подъезда
+stair-model-2	model:12839	IDE/cos_bankblock1/cos_sbanksteps02	id=12839		бетонные ступени банка — компактный пролёт
+stair-model-3	model:1472	IDE/BREAK_STREET2/DYN_PORCH_1	id=1472		деревянное крыльцо с ступенями (не бетон; запасной object)
+canopy-model-1	model:642	IDE/canopy/kb_canopy_test	id=642		тонкий навес/зонт kb — лёгкий object над входом
+canopy-model-2	model:1470	IDE/BREAK_STREET2/DYN_PORCH_3	id=1470		каркас крыльца с крышей — цельный porch+canopy
+lamp-1	model:957	IDE/light_fit_ext/CJ_LIGHT_FIT_EXT	id=957		наружный светильник CJ — wall/ceiling fitting, малый
+lamp-2	model:1215	IDE/metal/bollardlight	id=1215		низкий bollard-фонарь у входа, компактный
+lamp-3	model:1731	IDE/CJ_LIGHTING/CJ_MLIGHT3	id=1731		современный wall/desk light CJ_MLIGHT3, маленький

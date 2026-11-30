@@ -1,0 +1,50 @@
+{
+  "file": "models/buildings/b0048.dff",
+  "views": [
+    {
+      "id": "long-street",
+      "photo": "long-street.jpg",
+      "side": "длинный фасад",
+      "eye": [126.44, -346.82, 23.0],
+      "look": [162.15, -330.07, 27.0],
+      "fov": 62,
+      "file": "models/buildings/b0048.dff"
+    },
+    {
+      "id": "long-doors",
+      "photo": "long-doors.jpg",
+      "side": "длинный фасад",
+      "eye": [151.98, -344.92, 23.0],
+      "look": [174.53, -338.55, 26.0],
+      "fov": 55,
+      "file": "models/buildings/b0048.dff"
+    },
+    {
+      "id": "end-door",
+      "photo": "end-door.jpg",
+      "side": "вход",
+      "eye": [193.84, -368.74, 23.0],
+      "look": [210.0, -362.84, 24.0],
+      "fov": 50,
+      "file": "models/buildings/b0048.dff"
+    },
+    {
+      "id": "blank-end",
+      "photo": "blank-end.jpg",
+      "side": "глухой торец",
+      "eye": [95.54, -289.3, 23.0],
+      "look": [112.74, -288.96, 26.0],
+      "fov": 55,
+      "file": "models/buildings/b0048.dff"
+    },
+    {
+      "id": "long-corner",
+      "photo": "long-corner.jpg",
+      "side": "длинный фасад",
+      "eye": [190.97, -376.47, 23.0],
+      "look": [153.9, -324.42, 28.0],
+      "fov": 62,
+      "file": "models/buildings/b0048.dff"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+image: mta/resources/morozovka/radar/map.png
+pixels: 3300x2400
+bounds: world x -1950 left to 1350 right, world y 1050 top to -1350 bottom
+color: 150,154,120
+server resource tree: junction to the repo resource; map.png updated in place
+footprints: 1277

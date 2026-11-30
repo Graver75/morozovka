@@ -1,0 +1,17 @@
+{
+  "areas": [
+    {
+      "name": "Дороги",
+      "state": "in_progress",
+      "mark": "roads"
+    },
+    {
+      "name": "Хесина 21",
+      "state": "in_progress",
+      "mark": "building",
+      "street": "улица Хесина",
+      "number": "21"
+    }
+  ],
+  "note": "Дороги — тёмное полотно с кромкой, не линия на траве."
+}
