@@ -1,0 +1,76 @@
+{$CLEO .cs}
+// Морозовка. F5 — в посёлок, F6 — обратно на Grove Street.
+0000:
+1@ = 0
+
+:LOOP
+wait 0
+if
+    1@ == 0
+then
+    gosub @CARS
+    1@ = 1
+end
+if
+    0736: is_keyboard_key_just_pressed 116
+then
+    gosub @TOWN
+end
+if
+    0736: is_keyboard_key_just_pressed 117
+then
+    gosub @GROVE
+end
+jump @LOOP
+
+:TOWN
+if
+    actor $PLAYER_ACTOR driving
+then
+    0@ = actor $PLAYER_ACTOR car
+    put_car 0@ at 37.80 105.37 501.20
+    set_car 0@ z_angle_to -50.8
+else
+    put_actor $PLAYER_ACTOR at 37.80 105.37 501.20
+    set_actor $PLAYER_ACTOR z_angle_to -50.8
+end
+return
+
+:GROVE
+if
+    actor $PLAYER_ACTOR driving
+then
+    0@ = actor $PLAYER_ACTOR car
+    put_car 0@ at 2495.00 -1668.00 13.50
+    set_car 0@ z_angle_to 90.0
+else
+    put_actor $PLAYER_ACTOR at 2495.00 -1668.00 13.50
+    set_actor $PLAYER_ACTOR z_angle_to 90.0
+end
+return
+
+:CARS
+0247: request_model 462
+0247: request_model 404
+:WAIT_MODELS
+if
+    0248: model 462 available
+then
+    if
+        0248: model 404 available
+    then
+        jump @SPAWN_CARS
+    end
+end
+jump @WAIT_MODELS
+:SPAWN_CARS
+038B: load_requested_models
+2@ = create_car 462 at 34.01 100.72 500.80
+set_car 2@ z_angle_to -50.8
+3@ = create_car 462 at 28.58 105.14 500.80
+set_car 3@ z_angle_to -50.8
+4@ = create_car 404 at 40.21 95.67 500.80
+set_car 4@ z_angle_to -50.8
+0249: release_model 462
+0249: release_model 404
+return

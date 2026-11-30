@@ -1,0 +1,24 @@
+{
+  "name": "Морозовка",
+  "place": "посёлок имени Морозова",
+  "region": "Всеволожский район, Ленинградская область",
+  "osm_relation": 1430457,
+  "attribution": "© участники OpenStreetMap, ODbL 1.0",
+  "lat0": 59.9739296,
+  "lon0": 31.0403667,
+  "bbox": {
+    "south": 59.9627929,
+    "west": 31.0071939,
+    "north": 59.9825871,
+    "east": 31.0641324
+  },
+  "model_prefix": "moro",
+  "anchor": [0.0, 0.0, 500.0],
+  "tile_m": 150.0,
+  "grove": [2495.0, -1668.0, 13.5],
+  "draw_distance": 1800.0,
+  "stream_radius": 2200.0,
+  "server_model_base": -2000,
+  "server_base_object": 19379,
+  "singleplayer_model_base": 20000
+}
